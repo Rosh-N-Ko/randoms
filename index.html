@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Randoms</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;connect-src 'self' https://api.github.com;object-src 'none';base-uri 'none';form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0c4a50"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:Literata;src:url(fonts/literata.woff2) format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:Literata;src:url(fonts/literata-i.woff2) format("woff2");font-weight:200 900;font-style:italic;font-display:swap}
+:root{color-scheme:light dark;
+--side:light-dark(#0c4a50,#08282c);--side2:light-dark(#12616a,#0f3b41);--sideink:#eefafa;--sidedim:#a5cfd2;
+--page:light-dark(#ffffff,#101c1e);--ink:light-dark(#14282b,#e6f0f0);--dim:light-dark(#55696c,#93abae);
+--line:light-dark(#d6e2e3,#26393c);--soft:light-dark(#eaf4f4,#172a2d);
+--hot:#ff5b2e;--hotink:light-dark(#b93208,#ff9270);--add:light-dark(#c9f0de,#174a38);--del:light-dark(#ffdcd1,#5a2615)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 Figtree,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;border-radius:8px;min-height:36px;padding:0 10px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+.set input{display:block;width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:none;padding:0 12px;margin:4px 0 14px;font-size:16px}.set button{border:1px solid var(--line);margin-inline-end:8px}
+:focus-visible{outline:2px solid var(--hot);outline-offset:1px}
+#app{display:grid;grid-template-columns:320px minmax(0,1fr);height:100%}
+aside{background:var(--side);color:var(--sideink);display:flex;flex-direction:column;height:100%;overflow:hidden}
+.brand{display:flex;align-items:center;gap:10px;padding:16px 16px 10px;font-weight:700;font-size:20px}
+.brand svg{width:34px;height:34px}
+.acts{display:grid;gap:8px;padding:0 16px 12px}
+.acts button{min-height:44px;font-weight:600;border-radius:10px}
+#new{background:var(--hot);color:#1d0a03}#ask{background:var(--side2)}
+.find{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:0 16px 8px}
+.find input,.find select{background:var(--side2);border:0;border-radius:8px;height:38px;padding:0 10px;color:var(--sideink);font-size:15px}
+.find option{color:#14282b;background:#fff}
+.find input::placeholder{color:var(--sidedim)}
+#list{flex:1;overflow-y:auto;padding:0 8px 16px}
+.grp{padding:14px 8px 4px;color:var(--sidedim);font-weight:600;font-size:13.5px;border-radius:8px}
+.it{display:block;width:100%;text-align:start;padding:8px;border-radius:8px;line-height:1.35;min-height:44px}
+.it:hover{background:var(--side2)}.it[aria-current=true]{background:var(--sideink);color:#0c3338}
+.it b{font-weight:600}.it span{color:var(--sidedim);display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it[aria-current=true] span{color:#3d6166}
+.it i{font-style:normal;font-size:13px;color:#ffb199}.it[aria-current=true] i{color:#a32c06}
+.over{box-shadow:inset 0 2px 0 var(--hot)}
+.foot{padding:8px 16px 12px;border-top:1px solid var(--side2);display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:14px}
+.foot button{padding:0 8px;color:var(--sidedim)}.foot button:hover{color:var(--sideink)}
+main{display:flex;flex-direction:column;height:100%;overflow:hidden}
+.bar{display:flex;flex-wrap:wrap;gap:2px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--line)}
+.bar button,.bar select{min-width:36px;height:36px}.bar button:hover,.bar button.on{background:var(--soft)}
+.bar select{border:0;background:transparent;border-radius:8px;padding:0 6px}.bar select option{background:var(--page)}
+.sep{width:1px;height:20px;background:var(--line);margin:0 5px}.gap{flex:1}
+#mic.on{background:var(--hot);color:#1d0a03}
+#stat{color:var(--dim);font-size:14px;padding:0 8px}
+.menu{position:relative}.pop{position:absolute;inset-inline-end:0;top:40px;z-index:5;background:var(--page);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 34px #0003;padding:6px;width:270px;display:grid}
+.pop button{text-align:start;min-height:40px}.pop hr{width:100%;border:0;border-top:1px solid var(--line);margin:4px 0}
+#scroll{overflow-y:auto}
+.sheet{max-width:760px;margin:0 auto;padding:34px 28px 45vh}
+#name{border:0;background:none;width:100%;font-size:36px;line-height:1.1;font-weight:700;padding:0;outline-offset:6px}
+#ctx{border:0;background:none;width:100%;font-size:19px;padding:6px 0 4px;color:var(--ink)}
+#ctx::placeholder{color:var(--dim)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;color:var(--dim);font-size:14px;padding:4px 0 14px}
+.meta input[list]{border:1px solid var(--line);background:none;border-radius:8px;height:34px;padding:0 10px;width:210px;color:var(--ink);font-size:15px}
+.meta label{display:flex;align-items:center;gap:7px}.meta input[type=checkbox]{width:18px;height:18px;accent-color:var(--hot)}
+.card{background:var(--soft);border-radius:12px;padding:14px 16px;margin:0 0 18px}
+.card p{margin:0 0 4px}.card button{background:var(--page);border:1px solid var(--line);margin:8px 6px 0 0}
+#pt{font:italic 19px/1.45 Literata,Georgia,serif}.small{color:var(--dim);font-size:14px}
+#ed,.read{font:18px/1.7 Literata,Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere}
+#ed{outline:0;min-height:45vh}#ed p,.read p{margin:0 0 .85em}#ed h3,.read h3{font-size:1.2em;line-height:1.3;margin:1.3em 0 .5em}
+#ed blockquote,.read blockquote{margin:0 0 .85em;padding-inline-start:20px;border-inline-start:2px solid var(--line);color:var(--dim)}
+#ed ul,#ed ol,.read ul,.read ol{margin:0 0 .85em;padding-inline-start:1.5em;white-space:normal}#ed li,.read li{white-space:pre-wrap}
+#ed.empty::before{content:"Start typing. It saves as you go.";color:var(--dim);position:absolute;pointer-events:none}
+ins{background:var(--add);text-decoration:none;border-radius:3px}del{background:var(--del);border-radius:3px}
+#live{position:sticky;bottom:0;background:var(--soft);padding:10px 20px;font:italic 17px Literata,serif;border-top:1px solid var(--line)}
+#toast{position:fixed;inset-inline:16px;margin:auto;width:fit-content;max-width:520px;bottom:22px;background:var(--ink);color:var(--page);padding:10px 16px;border-radius:10px;z-index:20}
+dialog{border:0;border-radius:16px;background:var(--page);color:var(--ink);width:min(860px,94vw);max-height:86vh;padding:0;box-shadow:0 20px 70px #0006}
+dialog::backdrop{background:#04191c99}
+.dh{position:sticky;top:0;background:var(--page);display:flex;gap:8px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}.dh h2{margin:0;font-size:20px;flex:1}
+.dh button,.vr button{border:1px solid var(--line)}
+.db{padding:16px 24px 28px;overflow-wrap:anywhere}.vr{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.vr div{flex:1}
+#back{display:none}
+#work{flex:1;display:grid;grid-template-columns:minmax(0,1fr);min-height:0}#scroll{min-height:0}
+#src{border-inline-end:1px solid var(--line);background:var(--soft);display:flex;flex-direction:column;min-height:0}
+.sh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}.sh h2{margin:0;font-size:17px;line-height:1.3;flex:1 1 160px}.sh button{border:1px solid var(--line);background:var(--page)}
+#sbody{flex:1;overflow-y:auto;padding:20px 22px 30vh;font-size:16.5px}#sbody .hit{background:light-dark(#ffe0d5,#5a2a18);border-radius:6px;box-shadow:0 0 0 6px light-dark(#ffe0d5,#5a2a18)}
+#app.split #work{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#pt[role=button]{cursor:pointer;text-decoration:underline;text-decoration-color:var(--hot);text-decoration-thickness:2px;text-underline-offset:4px}
+@media(max-width:1180px){#app.split{grid-template-columns:minmax(0,1fr)}#app.split aside{display:none}}
+@media(max-width:760px){#app.split #work{grid-template-columns:minmax(0,1fr);grid-template-rows:42% minmax(0,1fr)}#src{border-inline-end:0;border-bottom:1px solid var(--line)}#app{grid-template-columns:minmax(0,1fr)}#app.list main,#app:not(.list) aside{display:none}#back{display:block}
+.sheet{padding:20px 18px 40vh}#name{font-size:32px}.bar{flex-wrap:nowrap;overflow-x:auto}.bar>*{flex:none}.gap{display:none}.pop{position:fixed;inset-inline:12px;top:54px;width:auto}.bar button{min-width:44px;height:44px}}
+@media(prefers-reduced-motion:no-preference){#mic.on{animation:p 1.4s infinite alternate}@keyframes p{to{opacity:.65}}}
+</style></head><body>
+<div id="app">
+<aside aria-label="Your Randoms">
+ <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#ff5b2e" d="M33 34 20 6l25 21z"/><path fill="#ffb199" d="M33 34 45 27 58 47z"/><path fill="#eefafa" d="M33 34 58 47 24 50z"/><path fill="#a5cfd2" d="M33 34 24 50 8 22z"/><path fill="#eefafa" d="M8 22 2 27l9 1z"/></svg>Randoms</div>
+ <div class="acts"><button id="new" title="Alt+N">New Random</button><button id="ask">What should I write?</button></div>
+ <div class="find"><input id="q" type="search" placeholder="Search everything" aria-label="Search everything" title="Ctrl+K"><select id="sort" aria-label="Arrange by"><option value="place">By group</option><option value="new">Newest</option><option value="num">By number</option></select></div>
+ <div id="list"></div>
+ <div class="foot"><button id="bin">Bin</button><button id="sync">Sync</button><button id="inst" hidden>Install as app</button><span id="side-note"></span></div>
+</aside>
+<main>
+ <div class="bar" role="toolbar" aria-label="Formatting">
+  <button id="back">All</button>
+  <button data-c="undo" title="Undo (Ctrl+Z)">Undo</button><button data-c="redo" title="Redo (Ctrl+Y)">Redo</button><span class="sep"></span>
+  <select id="style" aria-label="Paragraph style"><option value="p">Normal</option><option value="h3">Heading</option><option value="blockquote">Quote</option></select>
+  <button data-c="bold" title="Bold (Ctrl+B)"><b>B</b></button><button data-c="italic" title="Italic (Ctrl+I)"><i>I</i></button><button data-c="underline" title="Underline (Ctrl+U)"><u>U</u></button><button data-c="strikeThrough" title="Strikethrough"><s>S</s></button>
+  <button data-c="insertUnorderedList" title="Bullets">Bullets</button><button data-c="insertOrderedList" title="Numbering">1. 2.</button><button data-c="removeFormat" title="Clear formatting">Clear</button><span class="sep"></span>
+  <button id="mic">Speak</button><span class="gap"></span><span id="stat" role="status"></span>
+  <span class="menu"><button id="exp" aria-expanded="false">Export</button><div class="pop" id="expm" hidden>
+   <button data-x="one">This Random, as Word</button><button data-x="group">This group, as Word</button><button data-x="all">Everything, as Word</button><hr><button data-x="copy">Copy text</button><hr><button data-x="backup">Save a backup file</button><button data-x="restore">Bring in a backup file</button></div></span>
+  <button id="hist">Versions</button><button id="del">Delete</button>
+ </div>
+ <div id="work"><section id="src" hidden aria-label="Where the suggestion comes from"><div class="sh"><h2 id="sname"></h2><button id="sopen">Open to edit</button><button id="sclose">Close</button></div><div id="sbody" class="read" tabindex="0"></div></section>
+ <div id="scroll"><div class="sheet">
+  <input id="name" aria-label="Title" spellcheck="false" autocomplete="off">
+  <input id="ctx" aria-label="Extra context" placeholder="Add context, if you want" autocomplete="off">
+  <div class="meta"><label>Group <input id="grp" list="grps" autocomplete="off"></label><datalist id="grps"></datalist><label title="At night, spelling, grammar and punctuation are fixed and filler cut. Your words stay."><input type="checkbox" id="cln"> Nightly clean-up</label><span id="wc"></span></div>
+  <div class="card" id="pcard" hidden><p id="pt"></p><p class="small" id="pf"></p><button id="psee">See where it’s from</button><button id="padd"></button><span id="pb"><button id="pnext">Another one</button><button id="pno">No prompt</button></span></div>
+  <div class="card" id="ccard" hidden><p id="ct"></p><button id="cdiff">See what changed</button><button id="cback">Bring back my original</button></div>
+  <div id="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Your writing" spellcheck="true"></div>
+ </div><div id="live" hidden></div></div></div>
+</main></div>
+<dialog id="dlg"><div class="dh"><h2 id="dt"></h2><button id="dx">Close</button></div><div class="db" id="dbody"></div></dialog>
+<div id="toast" role="status" hidden></div><input type="file" id="file" accept=".json" hidden>
+<script>
+{
+const $=i=>document.getElementById(i),mk=(t,s,c)=>{const e=document.createElement(t);if(s!=null)e.textContent=s;if(c)e.className=c;return e};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* ---------- this computer's copy: every keystroke lands here first ---------- */
+const LS={get(k){try{return JSON.parse(localStorage.getItem('rnd:'+k))}catch{return null}},
+ set(k,v){try{localStorage.setItem('rnd:'+k,JSON.stringify(v));return true}catch{return false}},
+ del(k){try{localStorage.removeItem('rnd:'+k)}catch{}},
+ keys(p){const r=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('rnd:'+p))r.push(k.slice(4))}}catch{}return r}};
+const E=new Map(),dirty=new Map(),outbox=new Map(),cleaned=new Map();let prompts=LS.get('prompts')||[];
+for(const k of LS.keys('e:')){const v=LS.get(k);if(v)E.set(k.slice(2),v)}
+for(const k of LS.keys('d:')){const v=LS.get(k);if(v)dirty.set(k.slice(2),v)}
+for(const k of LS.keys('o:')){const v=LS.get(k);if(v)outbox.set(k.slice(2),v)}
+let storeOK=true;
+const keep=(id,e)=>{E.set(id,e);if(!LS.set('e:'+id,e))storeOK=false};
+
+/* ---------- text model: blocks {t:p|h|q|ul|ol, r:[{s:text,f:"biux"}]} ---------- */
+const BLK=/^(P|DIV|H[1-6]|LI|UL|OL|BLOCKQUOTE|PRE|SECTION|ARTICLE|TABLE|TBODY|TR|TD|TH)$/;
+function fmt(el,f){const s=el.style||{},t=el.tagName;const has=new Set(f);
+ if(t==='B'||t==='STRONG')has.add('b');if(t==='I'||t==='EM')has.add('i');if(t==='U')has.add('u');if(/^(S|STRIKE|DEL)$/.test(t))has.add('s');
+ const w=s.fontWeight;if(w)(w==='bold'||+w>=600)?has.add('b'):has.delete('b');
+ if(s.fontStyle)s.fontStyle==='italic'?has.add('i'):has.delete('i');
+ const d=s.textDecorationLine||s.textDecoration||'';if(/underline/.test(d))has.add('u');if(/line-through/.test(d))has.add('s');
+ return[...'bius'].filter(c=>has.has(c)).join('')}
+function read(root,paste){const out=[];let run=null;
+ const push=(s,f)=>{const l=run[run.length-1];l&&l.f===f?l.s+=s:run.push({s,f})};
+ const flush=t=>{if(!run)return;const l=run[run.length-1];if(l&&l.s.endsWith('\n')){l.s=l.s.slice(0,-1);if(!l.s)run.pop()}
+  if(!paste||run.some(r=>r.s.trim()))out.push({t,r:run});run=null};
+ (function walk(n,t,f){for(const c of n.childNodes){
+  if(c.nodeType===3){let s=c.data.replace(/\u00a0/g,' ').replace(/\u200b/g,'');if(paste)s=s.replace(/\s+/g,' ');if(s&&!(paste&&s===' '&&!run)){run=run||[];push(s,f)}}
+  else if(c.nodeType===1){const T=c.tagName;if(/^(SCRIPT|STYLE|TITLE|META)$/.test(T))continue;
+   if(T==='BR'){run=run||[];push('\n',f)}
+   else if(BLK.test(T)){flush(t);const nt=T==='UL'?'ul':T==='OL'?'ol':T==='BLOCKQUOTE'?'q':/^H\d$/.test(T)?'h':t;
+    const n0=out.length;walk(c,nt,fmt(c,f));flush(nt);if(!paste&&out.length===n0&&!/^(UL|OL|BLOCKQUOTE)$/.test(T))out.push({t:nt,r:[]})}
+   else walk(c,t,fmt(c,f))}}
+  if(n===root)flush(t)})(root,'p','');return out}
+function inl(r,into){for(const x of r||[]){let n=document.createTextNode(String(x.s??''));for(const c of String(x.f||'')){const w=document.createElement({b:'b',i:'i',u:'u',s:'s'}[c]||'span');w.append(n);n=w}into.append(n)}
+ if(!into.childNodes.length||/\n$/.test(into.textContent))into.append(document.createElement('br'));return into}
+function draw(blocks,into){into.replaceChildren();let L=null;for(const b of blocks||[]){if(b.t==='ul'||b.t==='ol'){if(!L||L.tagName!==b.t.toUpperCase()){L=mk(b.t);into.append(L)}L.append(inl(b.r,mk('li')))}else{L=null;into.append(inl(b.r,mk(b.t==='h'?'h3':b.t==='q'?'blockquote':'p')))}}return into}
+const plain=e=>(e.body||[]).map(b=>(b.r||[]).map(x=>x.s).join('')).join('\n');
+const words=s=>(s.match(/\S+/g)||[]).length;
+const num=n=>{const m=/^random\s*(\d+)/i.exec(n||'');return m?+m[1]:null};
+const full=e=>e.name+(e.context?', '+e.context:'');
+const nextNum=not=>{let m=0;for(const[id,e]of E)if(id!==not)m=Math.max(m,num(e.name)||0);return m+1};
+
+
+/* ---------- where the writing lives: plain files on this computer, or a private GitHub repository ---------- */
+const bad=(code,message)=>Object.assign(new Error(message||code),{code});
+const disk={name:'disk',
+ async call(u,o){let r;try{r=await fetch(u,{cache:'no-store',...o,headers:{'X-Randoms':'1',...o?.headers}})}catch{throw bad('offline')}if(r.status===404)return null;if(r.status===409)throw bad('conflict');if(!r.ok)throw bad('error',r.status);return r.json()},
+ async tree(){return new Map(Object.entries(await this.call('/api/tree')))},
+ async get(p){return this.call('/api/doc?p='+encodeURIComponent(p))},
+ async read(p){return(await this.get(p))?.data},
+ async put(p,d,v){return(await this.call('/api/doc?p='+encodeURIComponent(p),{method:'PUT',body:JSON.stringify(d),headers:{'X-Version':v||'none'}})).v}};
+const idb={open:null,async tx(mode,f){try{this.open=this.open||new Promise((y,n)=>{const q=indexedDB.open('randoms',1);q.onupgradeneeded=()=>q.result.createObjectStore('blobs');q.onsuccess=()=>y(q.result);q.onerror=()=>n(q.error)});const d=await this.open;return await new Promise((y,n)=>{const q=f(d.transaction('blobs',mode).objectStore('blobs'));q.onsuccess=()=>y(q.result);q.onerror=()=>n(q.error)})}catch{return undefined}}};
+const github=({repo,token})=>({name:'github',
+ async call(u,o={},raw){let r;try{r=await fetch('https://api.github.com/repos/'+repo+u,{cache:'no-store',...o,headers:{Authorization:'Bearer '+token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}})}catch{throw bad('offline')}
+  if(r.status===404)return null;if(r.status===401)throw bad('auth');if(r.status===409||r.status===422)throw bad('conflict');if(!r.ok)throw bad(r.status===403||r.status===429?'slow':'error',r.status);return raw?r.text():r.json()},
+ info(){return this.call('')},
+ async tree(){let t;try{t=await this.call('/git/trees/HEAD?recursive=1',{cache:'no-cache'})}catch(e){if(e.code==='conflict')return new Map();throw e}
+  if(!t)throw bad('auth');if(t.truncated)throw bad('error','too many files');return new Map(t.tree.filter(x=>x.type==='blob'&&x.path.endsWith('.json')).map(x=>[x.path.slice(0,-5),x.sha]))},
+ async read(p,v){const k=repo+v;let t=await idb.tx('readonly',s=>s.get(k));if(t==null){t=await this.call('/git/blobs/'+v,{},true);if(t==null)return;idb.tx('readwrite',s=>s.put(t,k))}return JSON.parse(t)},
+ async get(p){const r=await this.call('/contents/'+p+'.json');return r&&{v:r.sha,data:JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(r.content.replace(/\s/g,'')),c=>c.charCodeAt(0))))}},
+ async put(p,d,v){const b=new TextEncoder().encode(JSON.stringify(d,null,1));let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));
+  return(await this.call('/contents/'+p+'.json',{method:'PUT',body:JSON.stringify({message:'Save '+p,content:btoa(s),...(v?{sha:v}:{})})})).content.sha}});
+// on the desktop, a synced copy is also kept as files in the writing folder
+const mirror=(p,v)=>{if(isDesk&&db?.name==='github')disk.get(p).then(r=>disk.put(p,v,r?.v)).catch(()=>{})};
+function openStore(a){const cache=new Map(),ver=new Map(),mine=new Map(),subs=[];let files=new Map(),ready=false,run=null;
+ const snap=(p,d)=>({id:p.split('/')[1],exists:d!=null,data:()=>d,metadata:{fromCache:false}}),under=c=>({docs:[...cache].filter(([p])=>p.startsWith(c+'/')).map(([p,x])=>snap(p,x.d)),get empty(){return!this.docs.length},metadata:{fromCache:false}});
+ const poll=()=>run=run||(async()=>{try{const began=Date.now(),t=await a.tree();files=t;let ch=!ready;const want=[...t].filter(([p,v])=>/^(entries|cleaned|prompts)\/[\w-]+$/.test(p)&&cache.get(p)?.v!==v&&!(mine.get(p)>began-90000));
+  for(let i=0;i<want.length;i+=8)await Promise.all(want.slice(i,i+8).map(async([p,v])=>{let d;try{d=await a.read(p,v)}catch(e){if(e instanceof SyntaxError)return;throw e}if(d){cache.set(p,{v,d});ch=true}}));
+  ready=true;if(trouble){trouble=false;status()}if(ch)subs.forEach(f=>f())}finally{run=null}})();
+ return{poll,name:a.name,
+  doc:p=>({async get(){const r=await a.get(p);ver.set(p,r?r.v:null);return snap(p,r?.data)},
+   async set(d){try{const v=await a.put(p,d,ver.get(p));ver.set(p,v);mine.set(p,Date.now());files.set(p,v);if(!p.startsWith('history/'))cache.set(p,{v,d})}catch(e){if(e.code==='conflict'&&p.startsWith('history/'))return;throw e}}}),
+  collection:c=>({onSnapshot(f){const g=()=>f(under(c));subs.push(g);if(ready)g()},
+   where:(_,__,id)=>({async get(){const l=[...files].filter(([p])=>p.startsWith(c+'/'+id+'-'));return{docs:(await Promise.all(l.map(async([p,v])=>snap(p,await a.read(p,v))))).filter(x=>x.exists)}}})})}}
+
+/* ---------- syncing ---------- */
+let db=null,live=false,busy=false,again=false,curId=null,cur=null,lastKey=0,trouble=false,pace=1100;const isDesk=location.hostname==='127.0.0.1';let hosted=isDesk||!!LS.get('gh');
+const race=(p,ms=9000)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:'timeout'}),ms))]);
+function touch(id,e,base){const d=dirty.get(id)||{base:base===undefined?null:base,sent:[]};dirty.set(id,d);LS.set('d:'+id,d);keep(id,e)}
+function change(patch,quiet){ // edit the open Random
+ const old=cur.edited||null;Object.assign(cur,patch);
+ if(!E.has(curId)&&!plain(cur).trim()&&!cur.context)return;
+ cur.edited=Math.max(Date.now(),(old||0)+1);touch(curId,cur,old);
+ if(!quiet)lister();later();status()}
+let ft;const later=(ms=pace)=>{clearTimeout(ft);ft=setTimeout(flush,ms)};
+async function flush(){if(!db||!live||(!dirty.size&&!outbox.size))return status();if(busy){again=true;return}busy=true;status();
+ try{
+  for(const[p,v]of[...outbox]){await race(db.doc(p).set(v));outbox.delete(p);LS.del('o:'+p)}
+  for(const id of[...dirty.keys()]){const d=dirty.get(id),mine=E.get(id);if(!d||!mine)continue;
+   if(d.base===null&&mine.auto){const n=num(mine.name);if([...E].some(([o,x])=>o!==id&&num(x.name)===n)){mine.name='Random '+nextNum(id);keep(id,mine);if(id===curId)$('name').value=mine.name;say('That number was taken on another device, so this one is now '+mine.name+'.')}}
+   const s=await race(db.doc('entries/'+id).get());const sv=s.exists?s.data():null;
+   if(sv&&sv.edited!==d.base&&sv.edited!==mine.edited&&!d.sent.includes(sv.edited)&&!(sv.cleaned&&sv.cleaned.base===d.base)){
+    // changed on another device as well: keep both
+    const nid=uid(),copy={...clone(mine),auto:false,context:(mine.context?mine.context+' ':'')+'(other copy)',order:(mine.order||0)+.0001};
+    dirty.delete(id);LS.del('d:'+id);keep(id,clone(sv));touch(nid,copy);
+    if(id===curId){curId=nid;cur=copy;$('ctx').value=copy.context}
+    say('This was also changed on another device. Both copies are kept.');lister();again=true;continue}
+   const tok=mine.edited;d.sent=[...d.sent.slice(-20),tok];LS.set('d:'+id,d);
+   await race(db.doc('entries/'+id).set(clone(mine)));mirror('entries/'+id,clone(mine));
+   const now=E.get(id);if(now&&now.edited===tok){dirty.delete(id);LS.del('d:'+id)}else if(dirty.has(id)){d.base=tok;LS.set('d:'+id,d);again=true}}
+  trouble=false}
+ catch(e){trouble=e?.code||'error';setTimeout(flush,15000)}
+ busy=false;if(again){again=false;later(200)}status()}
+function status(){const n=dirty.size+outbox.size;let s;
+ if(!storeOK)s='This device can’t keep a copy';
+ else if(!hosted)s=n||E.size?'Saved on this device only':'';
+ else if(!n)s=live?(E.has(curId)?'Saved':''):trouble?'Offline. Keep writing':'Opening…';
+ else if(!live||trouble)s=isDesk&&db?.name!=='github'?'Kept in this window. Reopen Randoms to save it to your folder':'Saved on this device. Will sync when online';
+ else s='Saving…';
+ $('stat').textContent=s}
+function takeClean(){ // the nightly run never edits a Random; it leaves a cleaned copy, taken up here only if nothing changed since
+ if(!live)return;for(const[id,c]of cleaned){const e=E.get(id);if(!e||dirty.has(id)||c.base!==e.edited||!Array.isArray(c.body)||e.trashed||e.clean===false)continue;
+  if(id===curId&&document.activeElement===$('ed')&&Date.now()-lastKey<90000)continue;
+  const at=Math.max(+c.at||0,e.edited+1),n={...clone(e),body:clone(c.body),original:e.body,edited:at,cleaned:{at,base:e.edited,notes:(c.notes||[]).map(String)}};
+  snapshot(id,e,'Before clean-up');touch(id,n,e.edited);if(id===curId)open(id,true)}
+ lister();later(100)}
+function snapshot(id,e,why){if(!plain(e).trim())return;const p='history/'+id+'-'+e.edited;const v={entry:id,at:e.edited,why,name:full(e),body:clone(e.body)};outbox.set(p,v);LS.set('o:'+p,v)}
+let pt;
+async function poll(){if(!db)return;try{await db.poll()}catch(e){trouble=e.code||'error';if(e.code==='auth')$('side-note').textContent='GitHub didn’t accept the key. Open Sync to put in a new one.';else if(!E.size)$('side-note').textContent='Can’t reach your saved Randoms yet. You can still write.';if(!(e.code))console.error(e);status()}}
+async function connect(){
+ const g=LS.get('gh');if(!g&&!isDesk)return status();
+ db=openStore(g?github(g):disk);pace=g?5000:1100;
+ db.collection('entries').onSnapshot(q=>{
+  const seen=new Set();for(const s of q.docs){const v=s.data();if(!Array.isArray(v?.body))continue;seen.add(s.id);if(dirty.has(s.id))continue;const o=E.get(s.id);if(o&&o.edited>=v.edited)continue;keep(s.id,clone(v));mirror('entries/'+s.id,v);if(s.id===curId)open(curId,true)}
+  $('side-note').textContent='';for(const[id,e]of E)if(!seen.has(id)&&!dirty.has(id))touch(id,e); // here but not there: send it up
+  live=true;if(cur&&!E.has(curId)&&cur.auto){cur.name='Random '+nextNum(curId);$('name').value=cur.name}takeClean();flush();lister();status()});
+ db.collection('cleaned').onSnapshot(q=>{for(const s of q.docs)cleaned.set(s.id,s.data());takeClean()});
+ db.collection('prompts').onSnapshot(q=>{if(!q.empty){prompts=q.docs.map(d=>({...d.data()}));LS.set('prompts',prompts)}});
+ await poll();clearInterval(pt);pt=setInterval(()=>{if(!document.hidden)poll()},g?60000:20000)}
+addEventListener('focus',()=>poll());
+addEventListener('online',()=>{trouble=false;poll();later(300)});addEventListener('offline',status);setInterval(()=>{if(dirty.size||outbox.size)flush();else takeClean()},30000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+
+/* ---------- list ---------- */
+let bin=false,lt;const lister=()=>{clearTimeout(lt);lt=setTimeout(list,120)};
+const groupsInOrder=()=>{const g=new Map();for(const e of E.values())if(!e.trashed)g.set(e.group||'Unsorted',Math.min(g.get(e.group||'Unsorted')??1e9,e.group==='Unsorted'?-1e9:e.order??0));return[...g].sort((a,b)=>a[1]-b[1]).map(x=>x[0])};
+const byOrder=(a,b)=>(a[1].order??0)-(b[1].order??0);
+function list(){const L=$('list'),y=L.scrollTop,q=$('q').value.trim().toLowerCase(),how=$('sort').value,rows=[];
+ let all=[...E].filter(([,e])=>!!e.trashed===bin);
+ if(q)all=all.filter(([,e])=>(full(e)+'\n'+plain(e)).toLowerCase().includes(q));
+ const row=([id,e])=>{const b=mk('button',null,'it');b.dataset.id=id;b.setAttribute('aria-current',id===curId);b.append(mk('b',e.name));
+  if(e.context)b.append(' '+e.context);if(e.cleaned?.notes?.length&&!e.cleaned.seen)b.append(' ',mk('i','check '+e.cleaned.notes.length));
+  let s=plain(e).replace(/\s+/g,' ').trim();if(q){const i=s.toLowerCase().indexOf(q);if(i>30)s='…'+s.slice(i-25)}b.append(mk('span',s.slice(0,110)||'Empty'));
+  if(how==='place'&&!q&&!bin)b.draggable=true;return b};
+ if(bin)rows.push(mk('div','Bin. Open one to put it back.','grp'));
+ if(how==='place'&&!bin)for(const g of groupsInOrder()){const it=all.filter(([,e])=>(e.group||'Unsorted')===g).sort(byOrder);if(it.length){const h=mk('div',g,'grp');h.dataset.g=g;rows.push(h,...it.map(row))}}
+ else rows.push(...all.sort(how==='num'&&!bin?(a,b)=>(num(b[1].name)??-1)-(num(a[1].name)??-1):(a,b)=>(b[1].trashed||b[1].created)-(a[1].trashed||a[1].created)).map(row));
+ if(!all.length)rows.push(mk('div',bin?'The Bin is empty.':q?'Nothing matches “'+$('q').value.trim()+'”.':hosted&&!live?'Loading your Randoms…':'Nothing here yet.','grp'));
+ L.replaceChildren(...rows);L.scrollTop=y;$('grps').replaceChildren(...groupsInOrder().map(g=>{const o=mk('option');o.value=g;return o}));$('bin').textContent=bin?'Back to Randoms':'Bin'}
+$('list').onclick=e=>{const b=e.target.closest('.it');if(b)open(b.dataset.id)};
+let drag=null;const LI=$('list'),unover=()=>LI.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));
+LI.ondragstart=e=>{drag=e.target.closest?.('.it')?.dataset.id;e.dataTransfer.setData('text/plain',drag||'')};
+LI.ondragover=e=>{const t=e.target.closest('.it,.grp[data-g]');if(!drag||!t)return;e.preventDefault();unover();t.classList.add('over')};
+LI.ondragend=()=>{drag=null;unover()};
+LI.ondrop=e=>{e.preventDefault();const t=e.target.closest('.it,.grp[data-g]');unover();if(!drag||!t||t.dataset.id===drag)return;
+ const g=t.dataset.g??(E.get(t.dataset.id).group||'Unsorted'),sib=[...E].filter(([id,x])=>id!==drag&&!x.trashed&&(x.group||'Unsorted')===g).sort(byOrder);
+ let i=t.dataset.id?sib.findIndex(([id])=>id===t.dataset.id):0;const hi=sib[i]?.[1].order??0,lo=i>0?sib[i-1][1].order:hi-1;place(drag,g,(hi+lo)/2);drag=null};
+function place(id,g,order){const e=E.get(id);if(!e)return;const base=e.edited;const n={...e,group:g,order,edited:Math.max(Date.now(),base+1)};
+ if(n.cleaned&&base<=n.cleaned.at)n.cleaned={...n.cleaned,at:n.edited}; // moving isn't writing
+ touch(id,n,base);if(id===curId){cur=n;$('grp').value=g}lister();later()}
+
+/* ---------- editor ---------- */
+const ed=$('ed');document.execCommand('defaultParagraphSeparator',false,'p');
+function show(){$('name').value=cur.name;$('ctx').value=cur.context||'';$('grp').value=cur.group||'Unsorted';$('cln').checked=cur.clean!==false;draw(cur.body,ed);if(!ed.childNodes.length)ed.append(inl([],mk('p')));tidy();cards();$('del').textContent=cur.trashed?'Put back':'Delete';status()}
+const tidy=()=>{const t=ed.textContent;ed.classList.toggle('empty',!t.trim()&&ed.children.length<2&&!ed.querySelector('li,blockquote,h3'));const w=words(plain(cur));$('wc').textContent=w+(w===1?' word':' words')};
+function cards(){const p=cur.prompt,o=source(p);$('pcard').hidden=!p;if(p){$('pt').textContent=p.text;$('pf').textContent=p.from?'From '+p.from:'';const w=!!plain(cur).trim();$('pb').hidden=w;$('psee').hidden=!o;
+  if(o){$('pt').setAttribute('role','button');$('pt').tabIndex=0}else{$('pt').removeAttribute('role');$('pt').removeAttribute('tabindex')}
+  $('padd').hidden=!o||!w||!!cur.trashed;if(o)$('padd').textContent='Add to '+short(E.get(o.open))}
+ const c=cur.cleaned,s=c&&!c.imported&&cur.original;$('ccard').hidden=!s;if(s){const n=c.notes?.length||0;$('ct').textContent='Cleaned up '+new Date(c.at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'.'+(n?' '+n+(n===1?' place':' places')+' to check.':' Your original is kept.')}}
+const short=e=>e.name+(e.context&&!num(e.name)?' '+e.context:'');
+const source=p=>{if(!p)return null;const q=p.open?p:prompts.find(x=>x.text===p.text);const e=q?.open&&q.open!==curId&&E.get(q.open);return e&&!e.trashed?q:null};
+let srcFor=null; // the piece whose passage is on show
+function showSource(){const p=source(cur.prompt);if(!p)return hideSource();const e=E.get(p.open);srcFor=p.open;$('sname').textContent=full(e);const b=draw(e.body,$('sbody'));$('src').hidden=false;$('app').classList.add('split');
+ const want=(p.find||'').replace(/\s+/g,' ').trim(),hit=want&&[...b.querySelectorAll('p,li,h3,blockquote')].find(x=>x.textContent.replace(/\s+/g,' ').includes(want));if(hit){hit.classList.add('hit');const r=hit.getBoundingClientRect(),q=b.getBoundingClientRect();b.scrollTop+=r.top-q.top-Math.max(20,(q.height-r.height)/3)}else b.scrollTop=0}
+function hideSource(){srcFor=null;$('src').hidden=true;$('app').classList.remove('split')}
+function addToSource(){const p=source(cur.prompt);if(!p||!plain(cur).trim())return;const id=p.open,e=E.get(id),base=e.edited,mineId=curId,was=cur.name;
+ snapshot(id,e,'Before adding '+was);const day=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),n=clone(e);
+ n.body=[...n.body,...(n.body.length?[{t:'p',r:[]}]:[]),...clone(cur.body)];n.context=((e.context||'').replace(/(^|\s)updated \d{1,2} \w+ \d{4}$/,'')+' updated '+day).trim();
+ n.edited=Math.max(Date.now(),base+1);delete n.original;if(n.cleaned)delete n.cleaned.notes;touch(id,n,base);
+ change({trashed:Date.now(),addedTo:id},true);hideSource();open(id);const b=ed.lastElementChild;b?.scrollIntoView({block:'center'});later(200);
+ say('Added to the end of '+short(n)+'. The separate page is in the Bin.')}
+function blank(p){bin=false;curId=uid();const o=[...E.values()].filter(e=>e.group==='Unsorted').map(e=>e.order??0);
+ cur={name:'Random '+nextNum(),context:'',group:'Unsorted',body:[],created:Date.now(),edited:0,order:Math.min(0,...o)-1,clean:true,trashed:0,auto:true};if(p)cur.prompt=p;hideSource();
+ show();$('app').classList.remove('list');list();if(matchMedia('(min-width:761px)').matches||p)ed.focus()}
+function open(id,same){const e=E.get(id);if(!e)return;if(!same)hideSource();let c=null;if(same){c=$('scroll').scrollTop}curId=id;cur=clone(e);E.set(id,cur);show();if(!same)$('app').classList.remove('list');$('scroll').scrollTop=c||0;try{sessionStorage.setItem('rnd:cur',id)}catch{}list()}
+const snapped=new Map();
+ed.addEventListener('input',()=>{lastKey=Date.now();
+ if(E.has(curId)&&!dirty.has(curId)&&Date.now()-(snapped.get(curId)||0)>6e5){snapped.set(curId,Date.now());snapshot(curId,clone(cur),'Before this session’s changes')}
+ change({body:read(ed)});tidy();if(cur.prompt)cards();try{sessionStorage.setItem('rnd:cur',curId)}catch{}});
+ed.addEventListener('paste',e=>{e.preventDefault();const h=e.clipboardData.getData('text/html'),t=e.clipboardData.getData('text/plain');let b=h?read(new DOMParser().parseFromString(h,'text/html').body,true):[];
+ if(!b.length)b=t.replace(/\r/g,'').split('\n').map(s=>({t:'p',r:s?[{s,f:''}]:[]}));if(!b.length)return;
+ const box=mk('div');b.length===1&&b[0].t==='p'?inl(b[0].r,box):draw(b,box);document.execCommand('insertHTML',false,box.innerHTML)});
+ed.addEventListener('drop',e=>{if(e.dataTransfer.files.length)e.preventDefault()});
+document.querySelectorAll('[data-c]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{ed.focus();document.execCommand(b.dataset.c);marks()}});
+$('style').onchange=e=>{ed.focus();document.execCommand('formatBlock',false,e.target.value);marks()};
+function marks(){if(!ed.contains(getSelection().anchorNode))return;document.querySelectorAll('[data-c]').forEach(b=>{if(/^(bold|italic|underline|strike|insert)/.test(b.dataset.c))b.classList.toggle('on',document.queryCommandState(b.dataset.c))});const v=document.queryCommandValue('formatBlock');$('style').value=/^h\d$/.test(v)?'h3':v==='blockquote'?v:'p'}
+document.addEventListener('selectionchange',marks);
+$('name').oninput=e=>change({name:e.target.value.trim()||'Untitled',auto:false});$('ctx').oninput=e=>change({context:e.target.value.trim()});
+for(const i of['name','ctx'])$(i).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();(i==='name'?$('ctx'):ed).focus()}};
+$('grp').onfocus=e=>e.target.select();$('grp').onchange=e=>{const g=e.target.value.trim()||'Unsorted';e.target.value=g;const o=[...E].filter(([id,x])=>id!==curId&&x.group===g).map(x=>x[1].order??0);const ord=o.length?Math.max(...o)+1:Math.max(0,...[...E.values()].map(x=>x.order??0))+1;E.has(curId)?place(curId,g,ord):Object.assign(cur,{group:g,order:ord})};
+$('cln').onchange=e=>change({clean:e.target.checked});
+$('new').onclick=()=>blank();$('q').oninput=lister;$('sort').onchange=()=>{LS.set('sort',$('sort').value);list()};$('bin').onclick=()=>{bin=!bin;list()};$('back').onclick=()=>$('app').classList.add('list');
+$('del').onclick=()=>{if(!E.has(curId))return blank();if(cur.trashed){change({trashed:0});say(cur.name+' is back.');return show()}change({trashed:Date.now()});say(cur.name+' is in the Bin.');blank()};
+addEventListener('keydown',e=>{if(e.altKey&&e.code==='KeyN'){e.preventDefault();blank()}if((e.ctrlKey||e.metaKey)&&e.code==='KeyK'){e.preventDefault();$('app').classList.add('list');$('q').focus();$('q').select()}if((e.ctrlKey||e.metaKey)&&e.code==='KeyS'){e.preventDefault();flush()}});
+
+/* ---------- randomiser ---------- */
+let bag=[];
+function pick(){const own=[...E].filter(([id,e])=>!e.trashed&&id!==curId&&/^random/i.test(e.name)&&plain(e).trim());
+ if(own.length&&(Math.random()<.25||!prompts.length)){const[id,e]=own[Math.floor(Math.random()*own.length)];const s=plain(e).trim().split(/\n+/).filter(x=>!/^\[/.test(x));return{text:'Go back to '+e.name+(e.context?', '+e.context:'')+'. It stops at: “…'+(s[s.length-1]||'').slice(-140)+'”',from:'your own Randoms',open:id,find:(s[s.length-1]||'').slice(-140)}}
+ if(!prompts.length)return null;if(!bag.length)bag=prompts.map((_,i)=>i).sort(()=>Math.random()-.5);const p=prompts[bag.pop()%prompts.length];return{text:p.text,from:p.from||'',...(p.open?{open:p.open,find:p.find||''}:{})}}
+$('ask').onclick=()=>{const p=pick();p?blank(p):say('No prompts have loaded yet.')};
+$('pnext').onclick=()=>{const o=!$('src').hidden;cur.prompt=pick()||cur.prompt;cards();o?showSource():0;ed.focus()};$('pno').onclick=()=>{delete cur.prompt;if(E.has(curId))change({});hideSource();cards();ed.focus()};
+$('psee').onclick=$('pt').onclick=()=>{if(source(cur.prompt)){showSource();ed.focus()}};$('pt').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&source(cur.prompt)){e.preventDefault();showSource()}};
+$('padd').onclick=addToSource;$('sclose').onclick=()=>{hideSource();ed.focus()};$('sopen').onclick=()=>open(srcFor);
+
+/* ---------- voice ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,at=null,talking=false;
+document.addEventListener('selectionchange',()=>{const s=getSelection();if(s.rangeCount&&ed.contains(s.anchorNode))at=s.getRangeAt(0).cloneRange()});
+$('mic').onclick=()=>{if(!SR){ed.focus();return say(/Win/.test(navigator.platform)?'Press the Windows key + H and talk. Windows types it here.':'Voice isn’t available here. Your keyboard’s own mic will work.')}
+ if(talking){talking=false;rec.stop();return}
+ rec=new SR();rec.continuous=true;rec.interimResults=true;rec.lang=/^en/.test(navigator.language)?navigator.language:'en-GB';talking=true;
+ const off=()=>{$('mic').classList.remove('on');$('mic').textContent='Speak';$('live').hidden=true};
+ rec.onstart=()=>{$('mic').classList.add('on');$('mic').textContent='Stop'};
+ rec.onresult=e=>{let live='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(!e.results[i].isFinal){live+=t;continue}
+  ed.focus();if(at&&ed.contains(at.startContainer)){const s=getSelection();s.removeAllRanges();s.addRange(at)}const g=getSelection(),b=g.anchorNode?.nodeType===3?g.anchorNode.data.slice(0,g.anchorOffset):'';document.execCommand('insertText',false,(b&&!/\s$/.test(b)?' ':'')+t.trim())}
+  $('live').hidden=!live;$('live').textContent=live};
+ rec.onerror=e=>{if(e.error==='no-speech')return;talking=false;say(e.error==='not-allowed'?'The microphone is blocked for this app. Allow it from the icon at the top of the window.':e.error==='network'?'Voice needs the internet. Windows key + H may work offline.':'Voice stopped. Press Speak to try again.')};
+ rec.onend=()=>{if(talking)try{return rec.start()}catch{}talking=false;off()};
+ ed.focus();try{rec.start()}catch{talking=false;off()}};
+
+/* ---------- clean-up changes and versions ---------- */
+function diff(a,b){a=a.match(/\s+|[^\s]+/g)||[];b=b.match(/\s+|[^\s]+/g)||[];let s=0;while(s<a.length&&s<b.length&&a[s]===b[s])s++;let x=a.length,y=b.length;while(x>s&&y>s&&a[x-1]===b[y-1]){x--;y--}
+ const A=a.slice(s,x),B=b.slice(s,y),n=A.length,m=B.length,out=[['=',a.slice(0,s).join('')]];const add=(k,v)=>{const l=out[out.length-1];l[0]===k?l[1]+=v:out.push([k,v])};
+ if(n*m>4e7){add('-',A.join(''));add('+',B.join(''))}else{const w=m+1,D=new Uint16Array((n+1)*w);for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i*w+j]=A[i]===B[j]?D[(i+1)*w+j+1]+1:Math.max(D[(i+1)*w+j],D[i*w+j+1]);
+  let i=0,j=0;while(i<n||j<m)if(i<n&&j<m&&A[i]===B[j]){add('=',A[i]);i++;j++}else if(j>=m||(i<n&&D[(i+1)*w+j]>=D[i*w+j+1]))add('-',A[i++]);else add('+',B[j++])}
+ add('=',a.slice(x).join(''));return out}
+function dlg(t){$('dt').textContent=t;$('dbody').replaceChildren();if(!$('dlg').open)$('dlg').showModal();return $('dbody')}$('dx').onclick=()=>$('dlg').close();
+$('cdiff').onclick=()=>{const b=dlg('What the clean-up changed'),n=cur.cleaned.notes||[];if(n.length){b.append(mk('h3','Places to check'));const u=mk('ul');n.forEach(x=>u.append(mk('li',x)));b.append(u)}if(n.length&&!cur.cleaned.seen){cur.cleaned.seen=true;const base=cur.edited;cur.edited=base+1;cur.cleaned.at=cur.edited;touch(curId,cur,base);lister();later()}
+ b.append(mk('p','Struck-through words were yours and were taken out or corrected. Green is what replaced them.','small'));const r=mk('div',null,'read');for(const[k,v]of diff(plain({body:cur.original}),plain(cur)))r.append(k==='='?v:mk(k==='-'?'del':'ins',v));b.append(r)};
+$('cback').onclick=()=>{snapshot(curId,clone(cur),'Cleaned version');const o=cur.original;delete cur.original;change({body:o,clean:false});show();say('Your original is back. Nightly clean-up is off for this one.')};
+$('hist').onclick=async()=>{const id=curId,b=dlg('Earlier versions');b.textContent='Looking…';const m=new Map();for(const[p,v]of outbox)if(v.entry===id)m.set(p,v);
+ let miss=false;if(db)try{const q=await race(db.collection('history').where('entry','==',id).get());q.docs.forEach(d=>m.set('history/'+d.id,d.data()))}catch{miss=true}
+ b.replaceChildren();if(miss)b.append(mk('p','Older versions can’t be reached offline.','small'));if(!m.size)b.append(mk('p','No earlier versions yet. One is kept each time you come back to a piece, and before each clean-up.'));
+ for(const v of[...m.values()].sort((x,y)=>y.at-x.at)){const r=mk('div',null,'vr'),d=mk('div');d.append(mk('b',new Date(v.at).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})),mk('div',v.why+', '+words(plain(v))+' words','small'));const s=mk('button','Read'),u=mk('button','Use this');r.append(d,s,u);b.append(r);
+  s.onclick=()=>{const c=dlg(v.name);c.append(draw(v.body,mk('div',null,'read')))};u.onclick=()=>{snapshot(id,clone(cur),'Before going back');change({body:clone(v.body)});show();$('dlg').close();say('That version is back. The one you had is in Versions.')}}};
+
+/* ---------- Word export (written here, so it works offline) ---------- */
+const X=s=>String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function docx(items){const W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+ const run=x=>{const f=x.f||'';const p=(f.includes('b')?'<w:b/>':'')+(f.includes('i')?'<w:i/>':'')+(f.includes('s')?'<w:strike/>':'')+(f.includes('u')?'<w:u w:val="single"/>':'');return'<w:r>'+(p?'<w:rPr>'+p+'</w:rPr>':'')+String(x.s).split(/(\n|\t)/).map(t=>t==='\n'?'<w:br/>':t==='\t'?'<w:tab/>':t?'<w:t xml:space="preserve">'+X(t)+'</w:t>':'').join('')+'</w:r>'};
+ let ols=0,body='';const para=(st,r,n)=>'<w:p><w:pPr>'+(st?'<w:pStyle w:val="'+st+'"/>':'')+(n?'<w:numPr><w:ilvl w:val="0"/><w:numId w:val="'+n+'"/></w:numPr>':'')+'</w:pPr>'+r.map(run).join('')+'</w:p>';
+ for(const it of items){if(it.head){body+=para('Heading1',[{s:it.head}]);continue}body+=para('Heading2',[{s:it.name+(it.context?' — '+it.context:'')}]);let was='';for(const b of it.body||[]){if(b.t==='ol'&&was!=='ol')ols++;was=b.t;body+=para({h:'Heading3',q:'Quote',ul:'ListParagraph',ol:'ListParagraph'}[b.t]||'',b.r||[],b.t==='ul'?1:b.t==='ol'?ols+1:0)}}
+ const H=(n,s)=>'<w:style w:type="paragraph" w:styleId="Heading'+n+'"><w:name w:val="heading '+n+'"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="320" w:after="120"/><w:outlineLvl w:val="'+(n-1)+'"/></w:pPr><w:rPr><w:b/><w:sz w:val="'+s+'"/></w:rPr></w:style>';
+ const lvl=(f,t)=>'<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="'+f+'"/><w:lvlText w:val="'+t+'"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl>';
+ let nums='<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>';for(let i=1;i<=ols;i++)nums+='<w:num w:numId="'+(i+1)+'"><w:abstractNumId w:val="1"/><w:lvlOverride w:ilvl="0"><w:startOverride w:val="1"/></w:lvlOverride></w:num>';
+ const h='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',CT='application/vnd.openxmlformats-officedocument.wordprocessingml.',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+ return zip({'[Content_Types].xml':h+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="'+CT+'document.main+xml"/><Override PartName="/word/styles.xml" ContentType="'+CT+'styles+xml"/><Override PartName="/word/numbering.xml" ContentType="'+CT+'numbering+xml"/></Types>',
+  '_rels/.rels':h+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+R+'/officeDocument" Target="word/document.xml"/></Relationships>',
+  'word/_rels/document.xml.rels':h+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+R+'/styles" Target="styles.xml"/><Relationship Id="rId2" Type="'+R+'/numbering" Target="numbering.xml"/></Relationships>',
+  'word/document.xml':h+'<w:document '+W+'><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>',
+  'word/styles.xml':h+'<w:styles '+W+'><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:sz w:val="23"/><w:lang w:val="en-GB"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="300" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>'+H(1,34)+H(2,28)+H(3,24)+'<w:style w:type="paragraph" w:styleId="Quote"><w:name w:val="Quote"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:ind w:left="567" w:right="567"/></w:pPr></w:style><w:style w:type="paragraph" w:styleId="ListParagraph"><w:name w:val="List Paragraph"/><w:basedOn w:val="Normal"/><w:qFormat/></w:style></w:styles>',
+  'word/numbering.xml':h+'<w:numbering '+W+'><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="singleLevel"/>'+lvl('bullet','•')+'</w:abstractNum><w:abstractNum w:abstractNumId="1"><w:multiLevelType w:val="singleLevel"/>'+lvl('decimal','%1.')+'</w:abstractNum>'+nums+'</w:numbering>'})}
+const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
+function zip(files){const enc=new TextEncoder(),parts=[],dir=[];let off=0,n=0;const u=(...a)=>{const b=new Uint8Array(a.reduce((s,[w])=>s+w,0));let p=0;for(let[w,v]of a)while(w--){b[p++]=v&255;v=Math.floor(v/256)}return b};
+ for(const[name,s]of Object.entries(files)){const nm=enc.encode(name),d=enc.encode(s);let c=~0;for(const x of d)c=CRC[(c^x)&255]^(c>>>8);c=~c>>>0;const H=[[2,20],[2,0x800],[2,0],[2,0],[2,33],[4,c],[4,d.length],[4,d.length],[2,nm.length],[2,0]];
+  parts.push(u([4,0x04034b50],...H),nm,d);dir.push(u([4,0x02014b50],[2,20],...H,[2,0],[2,0],[2,0],[4,0],[4,off]),nm);off+=30+nm.length+d.length;n++}
+ const L=dir.reduce((s,x)=>s+x.length,0);return new Blob([...parts,...dir,u([4,0x06054b50],[2,0],[2,0],[2,n],[2,n],[4,L],[4,off],[2,0])])}
+const fname=(s,x)=>s.replace(/[\\/:*?"<>|\n\r\t]+/g,' ').replace(/\s+/g,' ').trim().slice(0,90)+x;
+function save(filename,data){const a=mk('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=filename;a.click();say('Saved '+filename)}
+$('exp').onclick=()=>{const h=$('expm').hidden;$('expm').hidden=!h;$('exp').setAttribute('aria-expanded',h)};addEventListener('click',e=>{if(!e.target.closest('.menu'))$('expm').hidden=true});
+$('expm').onclick=e=>{const x=e.target.dataset.x;if(!x)return;$('expm').hidden=true;const day=new Date().toLocaleDateString('en-CA');
+ const inG=g=>[...E].filter(([,v])=>!v.trashed&&(v.group||'Unsorted')===g).sort(byOrder).map(v=>v[1]);
+ if(x==='one')save(fname(cur.name+(cur.context?' - '+cur.context:''),'.docx'),docx([cur]));
+ if(x==='group')save(fname(cur.group,'.docx'),docx([{head:cur.group},...inG(cur.group)]));
+ if(x==='all')save('Randoms '+day+'.docx',docx(groupsInOrder().flatMap(g=>[{head:g},...inG(g)])));
+ if(x==='copy')navigator.clipboard.writeText(full(cur)+'\n\n'+plain(cur)).then(()=>say('Copied.'),()=>say('Couldn’t copy. Select the text and press Ctrl+C.'));
+ if(x==='backup')save('Randoms backup '+day+'.json',JSON.stringify({randoms:1,at:Date.now(),entries:Object.fromEntries(E)}));
+ if(x==='restore')$('file').click()};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let j;try{j=JSON.parse(await f.text())}catch{}if(!j?.randoms||!j.entries)return say('That isn’t a Randoms backup.');let a=0,b=0;
+ for(const[id,v]of Object.entries(j.entries)){if(!/^[\w-]{1,60}$/.test(id)||!Array.isArray(v?.body))continue;const o=E.get(id);if(!o){touch(id,v);a++}else if(v.edited>o.edited){snapshot(id,o,'Before bringing in a backup');touch(id,v,o.edited);b++}}
+ lister();later();if(E.has(curId))open(curId,true);say(a+' added, '+b+' updated. Nothing was removed.')};
+
+/* ---------- sync settings ---------- */
+$('sync').onclick=()=>{const g=LS.get('gh'),b=dlg('Sync across your devices'),f=mk('div',null,'set');b.append(f);
+ if(g){f.append(mk('p','Syncing with '+g.repo+'.'));const x=mk('button','Stop syncing on this device');f.append(x);x.onclick=()=>{LS.del('gh');location.reload()};f.append(mk('p','To replace the key, put a new one in below.'))}
+ else f.append(mk('p',isDesk?'Your writing is saved as files on this computer. To have it on your phone and the web too, connect your private GitHub repository.':'Until you connect your private GitHub repository, your writing stays on this device only.'));
+ const l1=mk('label','Repository'),r=mk('input');r.id='gh-repo';r.placeholder='your-name/randoms-writing';r.value=g?.repo||'';r.autocomplete='off';l1.append(r);const l2=mk('label','Key'),t=mk('input');t.id='gh-key';t.type='password';t.autocomplete='off';l2.append(t);
+ const go=mk('button','Connect'),m=mk('p','','small');m.setAttribute('role','status');f.append(l1,l2,go,m);
+ go.onclick=async()=>{const repo=r.value.trim().replace(/^https:\/\/github\.com\//,'').replace(/(\.git)?\/?$/,''),token=t.value.trim();if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!token)return m.textContent='Fill in both. The repository looks like your-name/randoms-writing.';
+  m.textContent='Checking…';try{const i=await github({repo,token}).info();if(!i)return m.textContent='That key can’t see '+repo+'. Check the name, and that the key covers it.';if(!i.private)return m.textContent=repo+' is public, so anyone could read your writing. Make it private first.';if(i.permissions&&!i.permissions.push)return m.textContent='That key can read but not save. Give it “Contents: Read and write”.';
+   LS.set('gh',{repo:i.full_name,token});location.reload()}catch(e){m.textContent=e.code==='auth'?'GitHub didn’t accept that key.':'Couldn’t reach GitHub. Try again.'}}};
+addEventListener('beforeinstallprompt',e=>{if(isDesk)return;e.preventDefault();$('inst').hidden=false;$('inst').onclick=()=>{e.prompt();$('inst').hidden=true}});
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!isDesk)navigator.storage?.persist?.().catch(()=>{});
+let tt;function say(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,5500)}
+
+$('sort').value=LS.get('sort')||'place';
+let was=null;try{was=sessionStorage.getItem('rnd:cur')}catch{}
+was&&E.has(was)&&!E.get(was).trashed&&performance.getEntriesByType('navigation')[0]?.type==='reload'?open(was):blank();
+connect();
+}
+</script></body></html>
