@@ -2,8 +2,13 @@
 <html lang="en-GB"><head><meta charset="utf-8">
 <title>Randoms</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;connect-src 'self' https://api.github.com;object-src 'none';base-uri 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-m1VIKQ3qEwSw343pLs+q1JFFddjTGhwizhDqFtVOYZc=' 'sha256-uxgts2Wq/Vy9VTJ2Vc3FIpwn3BlNxjYwSKITmqxBD+Y=' 'sha256-YrSv6oEDoDIUXC9P7axuR8GEmxQgHOnj0UTvuTkqKz4=' 'sha256-nxycY1DL2dLm6+wu2ZrefjvKluXRzd2M80Dyi+AOuZo=';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;font-src 'self';manifest-src 'self';worker-src 'self';connect-src 'self' https://api.github.com/repos/;object-src 'none';base-uri 'none';form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0c4a50"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<script>
+/* if the app can't start, say so instead of leaving an empty screen */
+(()=>{let why='';addEventListener('error',e=>{why=why||e.message||''});addEventListener('load',()=>setTimeout(()=>{if(window.randomsUp)return;
+const d=document.createElement('div'),p=document.createElement('p'),b=document.createElement('button');d.id='stuck';d.setAttribute('role','alert');p.textContent='Randoms couldn’t start on this device. Nothing has been deleted.'+(why?' The fault was: '+why:'');b.textContent='Try again';b.onclick=()=>location.reload();d.append(p,b);document.body.prepend(d)},1500))})();
+</script>
 <script>
 /* the look, put on before the page appears. data-palette = the look (none = original), data-theme = light or dark.
    Automatic leaves data-theme off, so the page follows Windows or the phone. The choice is kept on this device only. */
@@ -95,6 +100,7 @@ dialog::backdrop{background:#04191c99}
 .sh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}.sh h2{margin:0;font-size:17px;line-height:1.3;flex:1 1 160px}.sh button{border:1px solid var(--line);background:var(--page)}
 #sbody{flex:1;overflow-y:auto;padding:20px 22px 30vh;font-size:16.5px}#sbody .hit{background:light-dark(#ffe0d5,#5a2a18);border-radius:6px;box-shadow:0 0 0 6px light-dark(#ffe0d5,#5a2a18)}
 #app.split #work{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#ed .hit{background:light-dark(#ffe0d5,#5a2a18);border-radius:6px;box-shadow:0 0 0 6px light-dark(#ffe0d5,#5a2a18)}
 #pt[role=button]{cursor:pointer;text-decoration:underline;text-decoration-color:var(--hot);text-decoration-thickness:2px;text-underline-offset:4px}
 @media(max-width:1180px){#app.split{grid-template-columns:minmax(0,1fr)}#app.split aside{display:none}}
 @media(max-width:760px){#app.split #work{grid-template-columns:minmax(0,1fr);grid-template-rows:42% minmax(0,1fr)}#src{border-inline-end:0;border-bottom:1px solid var(--line)}#app{grid-template-columns:minmax(0,1fr)}#app.list main,#app:not(.list) aside{display:none}#back{display:block}
@@ -213,7 +219,7 @@ dialog::backdrop{background:#04191c99}
 [data-palette=drawing] .sh h2{font-weight:500}
 [data-palette] :is(#gh-repo,#gh-key){border-radius:var(--rs)}
 [data-palette] #gh-repo::placeholder{color:var(--dim);opacity:1}
-[data-palette] #sbody .hit{--hit:color-mix(in srgb,var(--acc) 16%,var(--soft));background:var(--hit);box-shadow:0 0 0 6px var(--hit);color:var(--ink);border-radius:min(var(--r),6px)}
+[data-palette] :is(#sbody,#ed) .hit{--hit:color-mix(in srgb,var(--acc) 16%,var(--soft));background:var(--hit);box-shadow:0 0 0 6px var(--hit);color:var(--ink);border-radius:min(var(--r),6px)}
 [data-palette] .sh button:hover,[data-palette] .card button:hover{background:var(--nv)}
 
 /* ---------- 2. the picker, in any look ---------- */
@@ -240,8 +246,18 @@ button.lk-prev:focus-visible{outline:3px dashed var(--ink);outline-offset:4px}
 .brand button{margin-inline-start:auto;background:var(--side2);color:var(--sideink);font-size:15px;font-weight:600;min-height:34px;padding:0 16px}
 #looks2{display:none}
 @media(max-width:760px){#looks2{display:block;font-weight:600}.brand button{min-height:44px}}
+/* the backup line, on the web page and phone app only */
+#safe{display:flex;align-items:center;gap:10px;min-height:32px;padding:0 6px 0 18px;font-size:14px;color:var(--dim);background:var(--page);border-bottom:1px solid var(--line)}
+#safe span{flex:1;padding:5px 0}#safe button{font-weight:600;min-height:44px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+#safe.warn{background:var(--ink);color:var(--page)}#safe.warn button{color:var(--page)}
+body:has(>#safe:not([hidden])){display:flex;flex-direction:column}#safe:not([hidden])~#app{flex:1;min-height:0;height:auto}
+#stuck{position:fixed;inset:0;z-index:50;padding:32px 24px;background:var(--page);color:var(--ink);font-size:18px}#stuck button{border:1px solid var(--line);min-height:44px}
+.set ol{margin:0 0 16px;padding-inline-start:1.4em}.set li{margin:0 0 10px}.set a{color:var(--hotink);font-weight:600}
+.set button.go{background:var(--hot);color:#1d0a03;border-color:transparent;font-weight:600;min-height:44px;padding:0 20px}[data-palette] .set button.go{color:var(--acc-ink)}
+.set button{min-height:44px;margin-bottom:8px}
 </style>
 </head><body>
+<div id="safe" hidden><span id="safe-t" role="status"></span><button id="safe-b" hidden></button></div>
 <div id="app">
 <aside aria-label="Your Randoms">
  <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#ff5b2e" d="M33 34 20 6l25 21z"/><path fill="#ffb199" d="M33 34 45 27 58 47z"/><path fill="#eefafa" d="M33 34 58 47 24 50z"/><path fill="#a5cfd2" d="M33 34 24 50 8 22z"/><path fill="#eefafa" d="M8 22 2 27l9 1z"/></svg>Randoms<button id="looks">Looks</button></div>
@@ -252,7 +268,7 @@ button.lk-prev:focus-visible{outline:3px dashed var(--ink);outline-offset:4px}
 </aside>
 <main>
  <div class="bar" role="toolbar" aria-label="Formatting">
-  <button id="back">All</button><button id="looks2">Looks</button>
+  <button id="back">All Randoms</button><button id="looks2">Looks</button>
   <button data-c="undo" title="Undo (Ctrl+Z)">Undo</button><button data-c="redo" title="Redo (Ctrl+Y)">Redo</button><span class="sep"></span>
   <select id="style" aria-label="Paragraph style"><option value="p">Normal</option><option value="h3">Heading</option><option value="blockquote">Quote</option></select>
   <button data-c="bold" title="Bold (Ctrl+B)"><b>B</b></button><button data-c="italic" title="Italic (Ctrl+I)"><i>I</i></button><button data-c="underline" title="Underline (Ctrl+U)"><u>U</u></button><button data-c="strikeThrough" title="Strikethrough"><s>S</s></button>
@@ -267,6 +283,7 @@ button.lk-prev:focus-visible{outline:3px dashed var(--ink);outline-offset:4px}
   <input id="name" aria-label="Title" spellcheck="false" autocomplete="off">
   <input id="ctx" aria-label="Extra context" placeholder="Add context, if you want" autocomplete="off">
   <div class="meta"><label>Group <input id="grp" list="grps" autocomplete="off"></label><datalist id="grps"></datalist><label title="At night, spelling, grammar and punctuation are fixed and filler cut. Your words stay."><input type="checkbox" id="cln"> Nightly clean-up</label><span id="wc"></span></div>
+  <div class="card" id="rcard" hidden><p id="rt"></p><button id="rback"></button></div>
   <div class="card" id="pcard" hidden><p id="pt"></p><p class="small" id="pf"></p><button id="psee">See where it’s from</button><button id="padd"></button><span id="pb"><button id="pnext">Another one</button><button id="pno">No prompt</button></span></div>
   <div class="card" id="ccard" hidden><p id="ct"></p><button id="cdiff">See what changed</button><button id="cback">Bring back my original</button></div>
   <div id="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Your writing" spellcheck="true"></div>
@@ -351,10 +368,21 @@ const LS={get(k){try{return JSON.parse(localStorage.getItem('rnd:'+k))}catch{ret
  set(k,v){try{localStorage.setItem('rnd:'+k,JSON.stringify(v));return true}catch{return false}},
  del(k){try{localStorage.removeItem('rnd:'+k)}catch{}},
  keys(p){const r=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('rnd:'+p))r.push(k.slice(4))}}catch{}return r}};
-const E=new Map(),dirty=new Map(),outbox=new Map(),cleaned=new Map();let prompts=LS.get('prompts')||[];
-for(const k of LS.keys('e:')){const v=LS.get(k);if(v)E.set(k.slice(2),v)}
-for(const k of LS.keys('d:')){const v=LS.get(k);if(v)dirty.set(k.slice(2),v)}
-for(const k of LS.keys('o:')){const v=LS.get(k);if(v)outbox.set(k.slice(2),v)}
+/* ---------- nothing from a file, another device or an old copy is trusted to have the right shape: one bad piece must not stop the page opening ---------- */
+const txt=(v,d='')=>typeof v==='string'?v:typeof v==='number'?String(v):d,obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),when=v=>Number.isSafeInteger(v)&&v>=0?v:0;
+const runs=r=>(Array.isArray(r)?r:[]).map(x=>obj(x)?{...x,s:txt(x.s),f:txt(x.f)}:{s:txt(x),f:''});
+const blocks=b=>(Array.isArray(b)?b:[]).map(x=>obj(x)?{...x,t:txt(x.t,'p'),r:runs(x.r)}:{t:'p',r:runs([x])});
+const safePrompt=p=>obj(p)&&typeof p.text==='string'?{...p,from:txt(p.from),...(p.open==null?{}:{open:txt(p.open)}),...(p.find==null?{}:{find:txt(p.find)})}:null;
+function safe(v){if(!obj(v)||!Array.isArray(v.body))return null;const e={...v,name:txt(v.name,'Untitled'),context:txt(v.context),body:blocks(v.body),created:when(v.created),edited:when(v.edited),order:Number.isFinite(v.order)?v.order:0};
+ if(e.group!=null)e.group=txt(e.group,'Unsorted');if(e.original!=null)e.original=blocks(e.original);
+ if('prompt'in e&&!(e.prompt=safePrompt(e.prompt)))delete e.prompt;
+ if('cleaned'in e){if(obj(e.cleaned)){e.cleaned={...e.cleaned,at:when(e.cleaned.at)};if(e.cleaned.notes!=null)e.cleaned.notes=(Array.isArray(e.cleaned.notes)?e.cleaned.notes:[]).map(x=>txt(x))}else delete e.cleaned}
+ return e}
+const safeVersion=v=>obj(v)?{...v,at:when(v.at),why:txt(v.why),name:txt(v.name),body:blocks(v.body)}:null;
+const E=new Map(),dirty=new Map(),outbox=new Map(),cleaned=new Map();let prompts=[LS.get('prompts')||[]].flat().map(safePrompt).filter(Boolean);
+for(const k of LS.keys('e:')){const v=safe(LS.get(k));if(v)E.set(k.slice(2),v)}
+for(const k of LS.keys('d:')){const v=LS.get(k);if(obj(v)&&Array.isArray(v.sent))dirty.set(k.slice(2),v);else if(E.has(k.slice(2)))dirty.set(k.slice(2),{base:null,sent:[]})}
+for(const k of LS.keys('o:')){const v=safeVersion(LS.get(k));if(v)outbox.set(k.slice(2),v)}
 let storeOK=true;
 const keep=(id,e)=>{E.set(id,e);if(!LS.set('e:'+id,e))storeOK=false};
 
@@ -397,15 +425,19 @@ const disk={name:'disk',
  async read(p){return(await this.get(p))?.data},
  async put(p,d,v){return(await this.call('/api/doc?p='+encodeURIComponent(p),{method:'PUT',body:JSON.stringify(d),headers:{'X-Version':v||'none'}})).v}};
 const idb={open:null,async tx(mode,f){try{this.open=this.open||new Promise((y,n)=>{const q=indexedDB.open('randoms',1);q.onupgradeneeded=()=>q.result.createObjectStore('blobs');q.onsuccess=()=>y(q.result);q.onerror=()=>n(q.error)});const d=await this.open;return await new Promise((y,n)=>{const q=f(d.transaction('blobs',mode).objectStore('blobs'));q.onsuccess=()=>y(q.result);q.onerror=()=>n(q.error)})}catch{return undefined}}};
-const github=({repo,token})=>({name:'github',
+const github=({repo,token})=>({name:'github',seen:0,
+ // checked on opening and every ten minutes: if the repository has been made public, nothing more is sent to it
+ async closed(){if(Date.now()-this.seen<6e5)return;const i=await this.info();if(!i)throw bad('auth');if(i.private!==true)throw bad('public');this.seen=Date.now()},
  async call(u,o={},raw){let r;try{r=await fetch('https://api.github.com/repos/'+repo+u,{cache:'no-store',...o,headers:{Authorization:'Bearer '+token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}})}catch{throw bad('offline')}
   if(r.status===404)return null;if(r.status===401)throw bad('auth');if(r.status===409||r.status===422)throw bad('conflict');if(!r.ok)throw bad(r.status===403||r.status===429?'slow':'error',r.status);return raw?r.text():r.json()},
  info(){return this.call('')},
- async tree(){let t;try{t=await this.call('/git/trees/HEAD?recursive=1',{cache:'no-cache'})}catch(e){if(e.code==='conflict')return new Map();throw e}
+ // makes a loose object that belongs to no file and no history, only to learn whether this key may save
+ async canSave(){try{return!!await this.call('/git/blobs',{method:'POST',body:JSON.stringify({content:'randoms',encoding:'utf-8'})})}catch(e){if(e.code==='conflict')return true;if(e.code==='slow')return false;throw e}},
+ async tree(){await this.closed();let t;try{t=await this.call('/git/trees/HEAD?recursive=1',{cache:'no-cache'})}catch(e){if(e.code==='conflict')return new Map();throw e}
   if(!t)throw bad('auth');if(t.truncated)throw bad('error','too many files');return new Map(t.tree.filter(x=>x.type==='blob'&&x.path.endsWith('.json')).map(x=>[x.path.slice(0,-5),x.sha]))},
  async read(p,v){const k=repo+v;let t=await idb.tx('readonly',s=>s.get(k));if(t==null){t=await this.call('/git/blobs/'+v,{},true);if(t==null)return;idb.tx('readwrite',s=>s.put(t,k))}return JSON.parse(t)},
  async get(p){const r=await this.call('/contents/'+p+'.json');return r&&{v:r.sha,data:JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(r.content.replace(/\s/g,'')),c=>c.charCodeAt(0))))}},
- async put(p,d,v){const b=new TextEncoder().encode(JSON.stringify(d,null,1));let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));
+ async put(p,d,v){await this.closed();const b=new TextEncoder().encode(JSON.stringify(d,null,1));let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));
   return(await this.call('/contents/'+p+'.json',{method:'PUT',body:JSON.stringify({message:'Save '+p,content:btoa(s),...(v?{sha:v}:{})})})).content.sha}});
 // on the desktop, a synced copy is also kept as files in the writing folder
 const mirror=(p,v)=>{if(isDesk&&db?.name==='github')disk.get(p).then(r=>disk.put(p,v,r?.v)).catch(()=>{})};
@@ -435,7 +467,7 @@ async function flush(){if(!db||!live||(!dirty.size&&!outbox.size))return status(
   for(const[p,v]of[...outbox]){await race(db.doc(p).set(v));outbox.delete(p);LS.del('o:'+p)}
   for(const id of[...dirty.keys()]){const d=dirty.get(id),mine=E.get(id);if(!d||!mine)continue;
    if(d.base===null&&mine.auto){const n=num(mine.name);if([...E].some(([o,x])=>o!==id&&num(x.name)===n)){mine.name='Random '+nextNum(id);keep(id,mine);if(id===curId)$('name').value=mine.name;say('That number was taken on another device, so this one is now '+mine.name+'.')}}
-   const s=await race(db.doc('entries/'+id).get());const sv=s.exists?s.data():null;
+   const s=await race(db.doc('entries/'+id).get());const sv=s.exists?safe(s.data()):null;
    if(sv&&sv.edited!==d.base&&sv.edited!==mine.edited&&!d.sent.includes(sv.edited)&&!(sv.cleaned&&sv.cleaned.base===d.base)){
     // changed on another device as well: keep both
     const nid=uid(),copy={...clone(mine),auto:false,context:(mine.context?mine.context+' ':'')+'(other copy)',order:(mine.order||0)+.0001};
@@ -445,7 +477,7 @@ async function flush(){if(!db||!live||(!dirty.size&&!outbox.size))return status(
    const tok=mine.edited;d.sent=[...d.sent.slice(-20),tok];LS.set('d:'+id,d);
    await race(db.doc('entries/'+id).set(clone(mine)));mirror('entries/'+id,clone(mine));
    const now=E.get(id);if(now&&now.edited===tok){dirty.delete(id);LS.del('d:'+id)}else if(dirty.has(id)){d.base=tok;LS.set('d:'+id,d);again=true}}
-  trouble=false}
+  trouble=false;if(!dirty.size&&!outbox.size)backedAt=Date.now()}
  catch(e){trouble=e?.code||'error';setTimeout(flush,15000)}
  busy=false;if(again){again=false;later(200)}status()}
 function status(){const n=dirty.size+outbox.size;let s;
@@ -454,25 +486,37 @@ function status(){const n=dirty.size+outbox.size;let s;
  else if(!n)s=live?(E.has(curId)?'Saved':''):trouble?'Offline. Keep writing':'Opening…';
  else if(!live||trouble)s=isDesk&&db?.name!=='github'?'Kept in this window. Reopen Randoms to save it to your folder':'Saved on this device. Will sync when online';
  else s='Saving…';
- $('stat').textContent=s}
+ $('stat').textContent=s;backLine()}
+/* the backup line: says plainly whether the writing is anywhere but this device. Never shown on the desktop, which saves to files */
+let backedAt=0,waitFrom=0,askInstall=null,safeDo=null;
+function backLine(){if(isDesk)return;const n=dirty.size+outbox.size,g=LS.get('gh');waitFrom=n?waitFrom||Date.now():0;let t,b='',w=true;safeDo=null;const p=dirty.size+(dirty.size===1?' piece':' pieces');
+ if(!storeOK)t='This device is full, so new writing isn’t being kept. Export it now.';
+ else if(!g){t=E.size?'Not backed up. Your writing is only on this device.':'Not connected to your writing yet.';b='Set up';safeDo=()=>$('sync').click()}
+ else if(trouble==='public')t='Backup has stopped. Your GitHub repository is public. Make it private, then reopen Randoms.';
+ else if(trouble==='auth'){t='Backup has stopped. GitHub needs a new key.';b='Fix';safeDo=()=>$('sync').click()}
+ else if(n&&(trouble||Date.now()-waitFrom>90000))t=(navigator.onLine===false?'Offline. ':'GitHub isn’t answering. ')+(dirty.size?p+' kept here, not backed up yet.':'Kept here. Will back up later.');
+ else{w=false;if(n)t='Backing up…';else if(trouble)t=navigator.onLine===false?'Offline. Everything here is backed up.':'Can’t reach GitHub. Nothing is waiting to be backed up.';else t=backedAt?'Backed up, checked '+new Date(backedAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'Opening your writing…';
+  if(askInstall){b='Install app';safeDo=askInstall}}
+ $('safe').hidden=false;$('safe').className=w?'warn':'';if($('safe-t').textContent!==t)$('safe-t').textContent=t;$('safe-b').hidden=!b;$('safe-b').textContent=b}
+$('safe-b').onclick=()=>safeDo?.();
 function takeClean(){ // the nightly run never edits a Random; it leaves a cleaned copy, taken up here only if nothing changed since
  if(!live)return;for(const[id,c]of cleaned){const e=E.get(id);if(!e||dirty.has(id)||c.base!==e.edited||!Array.isArray(c.body)||e.trashed||e.clean===false)continue;
   if(id===curId&&document.activeElement===$('ed')&&Date.now()-lastKey<90000)continue;
-  const at=Math.max(+c.at||0,e.edited+1),n={...clone(e),body:clone(c.body),original:e.body,edited:at,cleaned:{at,base:e.edited,notes:(c.notes||[]).map(String)}};
+  const at=Math.max(+c.at||0,e.edited+1),n={...clone(e),body:blocks(c.body),original:e.body,edited:at,cleaned:{at,base:e.edited,notes:(Array.isArray(c.notes)?c.notes:[]).map(x=>txt(x))}};
   snapshot(id,e,'Before clean-up');touch(id,n,e.edited);if(id===curId)open(id,true)}
  lister();later(100)}
 function snapshot(id,e,why){if(!plain(e).trim())return;const p='history/'+id+'-'+e.edited;const v={entry:id,at:e.edited,why,name:full(e),body:clone(e.body)};outbox.set(p,v);LS.set('o:'+p,v)}
 let pt;
-async function poll(){if(!db)return;try{await db.poll()}catch(e){trouble=e.code||'error';if(e.code==='auth')$('side-note').textContent='GitHub didn’t accept the key. Open Sync to put in a new one.';else if(!E.size)$('side-note').textContent='Can’t reach your saved Randoms yet. You can still write.';if(!(e.code))console.error(e);status()}}
+async function poll(){if(!db)return;try{await db.poll();if(!dirty.size&&!outbox.size)backedAt=Date.now();backLine()}catch(e){trouble=e.code||'error';if(e.code==='public'){live=false;$('side-note').textContent='Syncing has stopped: your GitHub repository is public, so anyone could read your writing. Make it private, then reopen Randoms.'}else if(e.code==='auth')$('side-note').textContent='GitHub didn’t accept the key. Open Sync to put in a new one.';else if(!E.size)$('side-note').textContent='Can’t reach your saved Randoms yet. You can still write.';if(!(e.code))console.error(e);status()}}
 async function connect(){
  const g=LS.get('gh');if(!g&&!isDesk)return status();
  db=openStore(g?github(g):disk);pace=g?5000:1100;
  db.collection('entries').onSnapshot(q=>{
-  const seen=new Set();for(const s of q.docs){const v=s.data();if(!Array.isArray(v?.body))continue;seen.add(s.id);if(dirty.has(s.id))continue;const o=E.get(s.id);if(o&&o.edited>=v.edited)continue;keep(s.id,clone(v));mirror('entries/'+s.id,v);if(s.id===curId)open(curId,true)}
+  const seen=new Set();for(const s of q.docs){const v=safe(s.data());if(!v)continue;seen.add(s.id);if(dirty.has(s.id))continue;const o=E.get(s.id);if(o&&o.edited>=v.edited)continue;keep(s.id,clone(v));mirror('entries/'+s.id,v);if(s.id===curId)open(curId,true)}
   $('side-note').textContent='';for(const[id,e]of E)if(!seen.has(id)&&!dirty.has(id))touch(id,e); // here but not there: send it up
   live=true;if(cur&&!E.has(curId)&&cur.auto){cur.name='Random '+nextNum(curId);$('name').value=cur.name}takeClean();flush();lister();status()});
- db.collection('cleaned').onSnapshot(q=>{for(const s of q.docs)cleaned.set(s.id,s.data());takeClean()});
- db.collection('prompts').onSnapshot(q=>{if(!q.empty){prompts=q.docs.map(d=>({...d.data()}));LS.set('prompts',prompts)}});
+ db.collection('cleaned').onSnapshot(q=>{for(const s of q.docs)if(obj(s.data()))cleaned.set(s.id,s.data());takeClean()});
+ db.collection('prompts').onSnapshot(q=>{if(!q.empty){prompts=q.docs.map(d=>safePrompt(d.data())).filter(Boolean);LS.set('prompts',prompts)}});
  await poll();clearInterval(pt);pt=setInterval(()=>{if(!document.hidden)poll()},g?60000:20000)}
 addEventListener('focus',()=>poll());
 addEventListener('online',()=>{trouble=false;poll();later(300)});addEventListener('offline',status);setInterval(()=>{if(dirty.size||outbox.size)flush();else takeClean()},30000);
@@ -510,16 +554,22 @@ function place(id,g,order){const e=E.get(id);if(!e)return;const base=e.edited;co
 const ed=$('ed');document.execCommand('defaultParagraphSeparator',false,'p');
 function show(){$('name').value=cur.name;$('ctx').value=cur.context||'';$('grp').value=cur.group||'Unsorted';$('cln').checked=cur.clean!==false;draw(cur.body,ed);if(!ed.childNodes.length)ed.append(inl([],mk('p')));tidy();cards();$('del').textContent=cur.trashed?'Put back':'Delete';status()}
 const tidy=()=>{const t=ed.textContent;ed.classList.toggle('empty',!t.trim()&&ed.children.length<2&&!ed.querySelector('li,blockquote,h3'));const w=words(plain(cur));$('wc').textContent=w+(w===1?' word':' words')};
-function cards(){const p=cur.prompt,o=source(p);$('pcard').hidden=!p;if(p){$('pt').textContent=p.text;$('pf').textContent=p.from?'From '+p.from:'';const w=!!plain(cur).trim();$('pb').hidden=w;$('psee').hidden=!o;
+function cards(){$('rcard').hidden=!came;if(came){$('rt').textContent='You came from the suggestion “'+came.text+'”';$('rback').textContent='Back to '+came.cur.name}
+ const p=cur.prompt,o=source(p);$('pcard').hidden=!p;if(p){$('pt').textContent=p.text;$('pf').textContent=p.from?'From '+p.from:'';const w=!!plain(cur).trim();$('pb').hidden=w;$('psee').hidden=!o;$('psee').textContent=narrow()?'Go to this piece':'See where it’s from';
   if(o){$('pt').setAttribute('role','button');$('pt').tabIndex=0}else{$('pt').removeAttribute('role');$('pt').removeAttribute('tabindex')}
   $('padd').hidden=!o||!w||!!cur.trashed;if(o)$('padd').textContent='Add to '+short(E.get(o.open))}
  const c=cur.cleaned,s=c&&!c.imported&&cur.original;$('ccard').hidden=!s;if(s){const n=c.notes?.length||0;$('ct').textContent='Cleaned up '+new Date(c.at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'.'+(n?' '+n+(n===1?' place':' places')+' to check.':' Your original is kept.')}}
 const short=e=>e.name+(e.context&&!num(e.name)?' '+e.context:'');
 const source=p=>{if(!p)return null;const q=p.open?p:prompts.find(x=>x.text===p.text);const e=q?.open&&q.open!==curId&&E.get(q.open);return e&&!e.trashed?q:null};
+const passage=(b,find)=>{const want=(find||'').replace(/\s+/g,' ').trim(),hit=want&&[...b.querySelectorAll('p,li,h3,blockquote')].find(x=>x.textContent.replace(/\s+/g,' ').includes(want));if(hit)hit.classList.add('hit');return hit};
+/* on a phone there is no room for two pieces side by side, so tapping a suggestion goes to the piece itself, with a way back */
+let came=null;const narrow=()=>matchMedia('(max-width:760px)').matches;
+function goToSource(){const p=source(cur.prompt);if(!p)return;const from={id:curId,cur,text:cur.prompt.text};open(p.open);came=from;cards();const hit=passage(ed,p.find);if(hit)hit.scrollIntoView({block:'center'})}
+$('rback').onclick=()=>{const c=came;if(!c)return;if(E.has(c.id))return open(c.id);hideSource();curId=c.id;cur=c.cur;if(cur.auto)cur.name='Random '+nextNum(curId);show();$('scroll').scrollTop=0;list();ed.focus()};
 let srcFor=null; // the piece whose passage is on show
 function showSource(){const p=source(cur.prompt);if(!p)return hideSource();const e=E.get(p.open);srcFor=p.open;$('sname').textContent=full(e);const b=draw(e.body,$('sbody'));$('src').hidden=false;$('app').classList.add('split');
- const want=(p.find||'').replace(/\s+/g,' ').trim(),hit=want&&[...b.querySelectorAll('p,li,h3,blockquote')].find(x=>x.textContent.replace(/\s+/g,' ').includes(want));if(hit){hit.classList.add('hit');const r=hit.getBoundingClientRect(),q=b.getBoundingClientRect();b.scrollTop+=r.top-q.top-Math.max(20,(q.height-r.height)/3)}else b.scrollTop=0}
-function hideSource(){srcFor=null;$('src').hidden=true;$('app').classList.remove('split')}
+ const hit=passage(b,p.find);if(hit){const r=hit.getBoundingClientRect(),q=b.getBoundingClientRect();b.scrollTop+=r.top-q.top-Math.max(20,(q.height-r.height)/3)}else b.scrollTop=0}
+function hideSource(){came=null;srcFor=null;$('src').hidden=true;$('app').classList.remove('split')}
 function addToSource(){const p=source(cur.prompt);if(!p||!plain(cur).trim())return;const id=p.open,e=E.get(id),base=e.edited,mineId=curId,was=cur.name;
  snapshot(id,e,'Before adding '+was);const day=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),n=clone(e);
  n.body=[...n.body,...(n.body.length?[{t:'p',r:[]}]:[]),...clone(cur.body)];n.context=((e.context||'').replace(/(^|\s)updated \d{1,2} \w+ \d{4}$/,'')+' updated '+day).trim();
@@ -557,7 +607,7 @@ function pick(){const own=[...E].filter(([id,e])=>!e.trashed&&id!==curId&&/^rand
  if(!prompts.length)return null;if(!bag.length)bag=prompts.map((_,i)=>i).sort(()=>Math.random()-.5);const p=prompts[bag.pop()%prompts.length];return{text:p.text,from:p.from||'',...(p.open?{open:p.open,find:p.find||''}:{})}}
 $('ask').onclick=()=>{const p=pick();p?blank(p):say('No prompts have loaded yet.')};
 $('pnext').onclick=()=>{const o=!$('src').hidden;cur.prompt=pick()||cur.prompt;cards();o?showSource():0;ed.focus()};$('pno').onclick=()=>{delete cur.prompt;if(E.has(curId))change({});hideSource();cards();ed.focus()};
-$('psee').onclick=$('pt').onclick=()=>{if(source(cur.prompt)){showSource();ed.focus()}};$('pt').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&source(cur.prompt)){e.preventDefault();showSource()}};
+$('psee').onclick=$('pt').onclick=()=>{if(!source(cur.prompt))return;if(narrow())return goToSource();showSource();ed.focus()};$('pt').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&source(cur.prompt)){e.preventDefault();$('pt').onclick()}};
 $('padd').onclick=addToSource;$('sclose').onclick=()=>{hideSource();ed.focus()};$('sopen').onclick=()=>open(srcFor);
 
 /* ---------- voice ---------- */
@@ -586,7 +636,7 @@ $('cdiff').onclick=()=>{const b=dlg('What the clean-up changed'),n=cur.cleaned.n
  b.append(mk('p','Struck-through words were yours and were taken out or corrected. '+(document.documentElement.dataset.palette?'Underlined words are':'Green is')+' what replaced them.','small'));const r=mk('div',null,'read');for(const[k,v]of diff(plain({body:cur.original}),plain(cur)))r.append(k==='='?v:mk(k==='-'?'del':'ins',v));b.append(r)};
 $('cback').onclick=()=>{snapshot(curId,clone(cur),'Cleaned version');const o=cur.original;delete cur.original;change({body:o,clean:false});show();say('Your original is back. Nightly clean-up is off for this one.')};
 $('hist').onclick=async()=>{const id=curId,b=dlg('Earlier versions');b.textContent='Looking…';const m=new Map();for(const[p,v]of outbox)if(v.entry===id)m.set(p,v);
- let miss=false;if(db)try{const q=await race(db.collection('history').where('entry','==',id).get());q.docs.forEach(d=>m.set('history/'+d.id,d.data()))}catch{miss=true}
+ let miss=false;if(db)try{const q=await race(db.collection('history').where('entry','==',id).get());q.docs.forEach(d=>{const v=safeVersion(d.data());if(v)m.set('history/'+d.id,v)})}catch{miss=true}
  b.replaceChildren();if(miss)b.append(mk('p','Older versions can’t be reached offline.','small'));if(!m.size)b.append(mk('p','No earlier versions yet. One is kept each time you come back to a piece, and before each clean-up.'));
  for(const v of[...m.values()].sort((x,y)=>y.at-x.at)){const r=mk('div',null,'vr'),d=mk('div');d.append(mk('b',new Date(v.at).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})),mk('div',v.why+', '+words(plain(v))+' words','small'));const s=mk('button','Read'),u=mk('button','Use this');r.append(d,s,u);b.append(r);
   s.onclick=()=>{const c=dlg(v.name);c.append(draw(v.body,mk('div',null,'read')))};u.onclick=()=>{snapshot(id,clone(cur),'Before going back');change({body:clone(v.body)});show();$('dlg').close();say('That version is back. The one you had is in Versions.')}}};
@@ -624,19 +674,27 @@ $('expm').onclick=e=>{const x=e.target.dataset.x;if(!x)return;$('expm').hidden=t
  if(x==='backup')save('Randoms backup '+day+'.json',JSON.stringify({randoms:1,at:Date.now(),entries:Object.fromEntries(E)}));
  if(x==='restore')$('file').click()};
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let j;try{j=JSON.parse(await f.text())}catch{}if(!j?.randoms||!j.entries)return say('That isn’t a Randoms backup.');let a=0,b=0;
- for(const[id,v]of Object.entries(j.entries)){if(!/^[\w-]{1,60}$/.test(id)||!Array.isArray(v?.body))continue;const o=E.get(id);if(!o){touch(id,v);a++}else if(v.edited>o.edited){snapshot(id,o,'Before bringing in a backup');touch(id,v,o.edited);b++}}
+ for(const[id,x]of Object.entries(j.entries)){const v=safe(x);if(!/^[\w-]{1,60}$/.test(id)||!v)continue;const o=E.get(id);if(!o){touch(id,v);a++}else if(v.edited>o.edited){snapshot(id,o,'Before bringing in a backup');touch(id,v,o.edited);b++}}
  lister();later();if(E.has(curId))open(curId,true);say(a+' added, '+b+' updated. Nothing was removed.')};
 
 /* ---------- sync settings ---------- */
-$('sync').onclick=()=>{const g=LS.get('gh'),b=dlg('Sync across your devices'),f=mk('div',null,'set');b.append(f);
- if(g){f.append(mk('p','Syncing with '+g.repo+'.'));const x=mk('button','Stop syncing on this device');f.append(x);x.onclick=()=>{LS.del('gh');location.reload()};f.append(mk('p','To replace the key, put a new one in below.'))}
- else f.append(mk('p',isDesk?'Your writing is saved as files on this computer. To have it on your phone and the web too, connect your private GitHub repository.':'Until you connect your private GitHub repository, your writing stays on this device only.'));
- const l1=mk('label','Repository'),r=mk('input');r.id='gh-repo';r.placeholder='your-name/randoms-writing';r.value=g?.repo||'';r.autocomplete='off';l1.append(r);const l2=mk('label','Key'),t=mk('input');t.id='gh-key';t.type='password';t.autocomplete='off';l2.append(t);
- const go=mk('button','Connect'),m=mk('p','','small');m.setAttribute('role','status');f.append(l1,l2,go,m);
+$('sync').onclick=()=>setup();
+function setup(first){const g=LS.get('gh'),b=dlg(first?'Connect your writing':'Sync and backup'),f=mk('div',null,'set');b.append(f);
+ const owner=/^([\w-]+)\.github\.io$/.exec(location.hostname)?.[1],phone=/Android|iPhone|Mobile/.test(navigator.userAgent);
+ if(g){f.append(mk('p','Backing up to '+g.repo+', which is private.'));const x=mk('button','Stop syncing on this device');f.append(x);x.onclick=()=>{LS.del('gh');location.reload()};f.append(mk('p','To replace the key, follow the steps below.'))}
+ else f.append(mk('p',isDesk?'Your writing is saved as files on this computer. To have it on your phone and the web too, connect your private GitHub repository.':(first?'This screen is empty because your writing isn’t on this device yet. It is in your private GitHub store. ':'Your writing stays on this device only until you connect your private GitHub store. ')+'Connect once, and everything opens here, works offline and backs itself up.'));
+ const ol=mk('ol'),l=()=>{const x=mk('li');ol.append(x);return x},a=mk('a','Open the key page on GitHub'),q=new URLSearchParams({name:'Randoms '+(isDesk?'computer':phone?'phone':'web')+' '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),description:'Lets Randoms open and back up my writing',expires_in:'366',contents:'write',...(owner?{target_name:owner}:{})});
+ a.href='https://github.com/settings/personal-access-tokens/new?'+q;a.target='_blank';a.rel='noopener noreferrer';l().append(a,'. Sign in if it asks. The name and permission are filled in.');
+ l().append('Under “Repository access”, choose “Only select repositories” and pick your private writing one, usually randoms-writing.');l().append('Press “Generate token”, copy the key, then come back here and paste it.');f.append(ol);
+ const l1=mk('label','Repository'),r=mk('input');r.id='gh-repo';r.placeholder='your-name/randoms-writing';r.value=g?.repo||(owner?owner+'/randoms-writing':'');r.autocomplete='off';r.autocapitalize='off';r.spellcheck=false;l1.append(r);const l2=mk('label','Key'),t=mk('input');t.id='gh-key';t.type='password';t.autocomplete='off';l2.append(t);
+ const go=mk('button','Connect','go'),m=mk('p','','small');m.setAttribute('role','status');f.append(l1,l2,go);
+ if(first){const no=mk('button','Write without backup for now');no.onclick=()=>$('dlg').close();f.append(no)}
+ f.append(m,mk('p','The key stays on this device. It lasts a year, then this app asks for a new one.','small'));
  go.onclick=async()=>{const repo=r.value.trim().replace(/^https:\/\/github\.com\//,'').replace(/(\.git)?\/?$/,''),token=t.value.trim();if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!token)return m.textContent='Fill in both. The repository looks like your-name/randoms-writing.';
   m.textContent='Checking…';try{const i=await github({repo,token}).info();if(!i)return m.textContent='That key can’t see '+repo+'. Check the name, and that the key covers it.';if(!i.private)return m.textContent=repo+' is public, so anyone could read your writing. Make it private first.';if(i.permissions&&!i.permissions.push)return m.textContent='That key can read but not save. Give it “Contents: Read and write”.';
-   LS.set('gh',{repo:i.full_name,token});location.reload()}catch(e){m.textContent=e.code==='auth'?'GitHub didn’t accept that key.':'Couldn’t reach GitHub. Try again.'}}};
-addEventListener('beforeinstallprompt',e=>{if(isDesk)return;e.preventDefault();$('inst').hidden=false;$('inst').onclick=()=>{e.prompt();$('inst').hidden=true}});
+   if(!await github({repo:i.full_name,token}).canSave())return m.textContent='That key can read but not save. Make one with “Contents: Read and write”.';
+   LS.set('gh',{repo:i.full_name,token});LS.set('arrived',1);location.reload()}catch(e){m.textContent=e.code==='auth'?'GitHub didn’t accept that key.':'Couldn’t reach GitHub. Try again.'}}}
+addEventListener('beforeinstallprompt',e=>{if(isDesk)return;e.preventDefault();$('inst').hidden=false;askInstall=$('inst').onclick=()=>{e.prompt();$('inst').hidden=true;askInstall=null;backLine()};backLine()});
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(!isDesk)navigator.storage?.persist?.().catch(()=>{});
 let tt;function say(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,5500)}
@@ -645,6 +703,8 @@ const looks=randomsLooks({mk,dlg,say});$('looks').onclick=$('looks2').onclick=lo
 $('sort').value=LS.get('sort')||'place';
 let was=null;try{was=sessionStorage.getItem('rnd:cur')}catch{}
 was&&E.has(was)&&!E.get(was).trashed&&performance.getEntriesByType('navigation')[0]?.type==='reload'?open(was):blank();
-connect();
+if(LS.get('arrived')){LS.del('arrived');$('app').classList.add('list')} // just connected: show the writing, not an empty page
+window.randomsUp=true;backLine();connect();
+if(!isDesk){setInterval(backLine,30000);if(!LS.get('gh')&&!E.size)setup(true)}
 }
 </script></body></html>
