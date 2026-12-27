@@ -2,7 +2,7 @@
 <html lang="en-GB"><head><meta charset="utf-8">
 <title>Randoms</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-m1VIKQ3qEwSw343pLs+q1JFFddjTGhwizhDqFtVOYZc=' 'sha256-uxgts2Wq/Vy9VTJ2Vc3FIpwn3BlNxjYwSKITmqxBD+Y=' 'sha256-YrSv6oEDoDIUXC9P7axuR8GEmxQgHOnj0UTvuTkqKz4=' 'sha256-5khtcsYtdtRteDLNaRmCaykTtSy6RvrKwisVkFcMNoY=';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;font-src 'self';manifest-src 'self';worker-src 'self';connect-src 'self' https://api.github.com/repos/;object-src 'none';base-uri 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-m1VIKQ3qEwSw343pLs+q1JFFddjTGhwizhDqFtVOYZc=' 'sha256-uxgts2Wq/Vy9VTJ2Vc3FIpwn3BlNxjYwSKITmqxBD+Y=' 'sha256-9x1J/YFzhnjKyFhaXg0W66hw+SrrNXwg0osYgdHuxLg=' 'sha256-TXfGbMIK6y7hCgfBlwLZ38WAAFLOYkSbiHJvokzQH1o=';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;font-src 'self';manifest-src 'self';worker-src 'self';connect-src 'self' https://api.github.com/repos/;object-src 'none';base-uri 'none';form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0c4a50"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
 <script>
 /* if the app can't start, say so instead of leaving an empty screen */
@@ -332,7 +332,7 @@ function lkMini(k, c) {
   return `<svg viewBox="0 0 176 110" aria-hidden="true" style="background:${c.bg}">${P.join('')}</svg>`;
 }
 /* the window's own title bar takes the colour of the side panel */
-function bar(){const m=document.querySelector('meta[name=theme-color]');if(m)m.content=randomsLook.get().look==='original'?'#0c4a50':getComputedStyle(document.documentElement).getPropertyValue('--soft').trim()}
+function bar(){const m=document.querySelector('meta[name=theme-color]');if(m)m.content=randomsLook.get().look==='original'?'#0c4a50':getComputedStyle(document.documentElement).getPropertyValue('--soft').trim();if(m)window.RandomsApp?.bar(m.content)}
 function refresh(){bar();if(!box?.isConnected)return;const now=randomsLook.get(),d=dark();
  for(const b of box.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===now.mode);
  for(const b of box.querySelectorAll('.lk-prev')){const k=b.dataset.look;b.setAttribute('aria-pressed',k===now.look);const v=d+k;if(b.dataset.drawn!==v&&(k==='original'||pack)){b.innerHTML=k==='original'?original(d):lkMini(k,pack[k][d?'dark':'light']);b.dataset.drawn=v}}
@@ -383,6 +383,7 @@ const E=new Map(),dirty=new Map(),outbox=new Map(),cleaned=new Map();let prompts
 for(const k of LS.keys('e:')){const v=safe(LS.get(k));if(v)E.set(k.slice(2),v)}
 for(const k of LS.keys('d:')){const v=LS.get(k);if(obj(v)&&Array.isArray(v.sent))dirty.set(k.slice(2),v);else if(E.has(k.slice(2)))dirty.set(k.slice(2),{base:null,sent:[]})}
 for(const k of LS.keys('o:')){const v=safeVersion(LS.get(k));if(v)outbox.set(k.slice(2),v)}
+const app=window.RandomsApp; // present only inside the Android app: saves files, listens, pastes
 let storeOK=true;
 const keep=(id,e)=>{E.set(id,e);if(!LS.set('e:'+id,e))storeOK=false};
 
@@ -440,7 +441,11 @@ const github=({repo,token})=>({name:'github',seen:0,
  async put(p,d,v){await this.closed();const b=new TextEncoder().encode(JSON.stringify(d,null,1));let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));
   return(await this.call('/contents/'+p+'.json',{method:'PUT',body:JSON.stringify({message:'Save '+p,content:btoa(s),...(v?{sha:v}:{})})})).content.sha}});
 // on the desktop, a synced copy is also kept as files in the writing folder
-const mirror=(p,v)=>{if(isDesk&&db?.name==='github')disk.get(p).then(r=>disk.put(p,v,r?.v)).catch(()=>{})};
+// one at a time, so an older copy never lands on a newer one
+let line=Promise.resolve();const inFolder=new Map();
+const mirror=(p,v)=>{if(!isDesk||db?.name!=='github')return;inFolder.set(p,v.edited);line=line.then(()=>disk.get(p)).then(r=>r?.data?.edited===v.edited||disk.put(p,v,r?.v)).catch(()=>{if(inFolder.get(p)===v.edited)inFolder.delete(p)})};
+// what is still waiting to upload goes into the folder straight away, with or without internet
+const toFolder=()=>{for(const id of dirty.keys()){const e=E.get(id);if(e&&inFolder.get('entries/'+id)!==e.edited)mirror('entries/'+id,clone(e))}};
 function openStore(a){const cache=new Map(),ver=new Map(),mine=new Map(),subs=[];let files=new Map(),ready=false,run=null;
  const snap=(p,d)=>({id:p.split('/')[1],exists:d!=null,data:()=>d,metadata:{fromCache:false}}),under=c=>({docs:[...cache].filter(([p])=>p.startsWith(c+'/')).map(([p,x])=>snap(p,x.d)),get empty(){return!this.docs.length},metadata:{fromCache:false}});
  const poll=()=>run=run||(async()=>{try{const began=Date.now(),t=await a.tree();files=t;let ch=!ready;const want=[...t].filter(([p,v])=>/^(entries|cleaned|prompts)\/[\w-]+$/.test(p)&&cache.get(p)?.v!==v&&!(mine.get(p)>began-90000));
@@ -462,7 +467,7 @@ function change(patch,quiet){ // edit the open Random
  cur.edited=Math.max(Date.now(),(old||0)+1);touch(curId,cur,old);
  if(!quiet)lister();later();status()}
 let ft;const later=(ms=pace)=>{clearTimeout(ft);ft=setTimeout(flush,ms)};
-async function flush(){if(!db||!live||(!dirty.size&&!outbox.size))return status();if(busy){again=true;return}busy=true;status();
+async function flush(){toFolder();if(!db||!live||(!dirty.size&&!outbox.size))return status();if(busy){again=true;return}busy=true;status();
  try{
   for(const[p,v]of[...outbox]){await race(db.doc(p).set(v));outbox.delete(p);LS.del('o:'+p)}
   for(const id of[...dirty.keys()]){const d=dirty.get(id),mine=E.get(id);if(!d||!mine)continue;
@@ -613,13 +618,15 @@ $('padd').onclick=addToSource;$('sclose').onclick=()=>{hideSource();ed.focus()};
 /* ---------- voice ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,at=null,talking=false;
 document.addEventListener('selectionchange',()=>{const s=getSelection();if(s.rangeCount&&ed.contains(s.anchorNode))at=s.getRangeAt(0).cloneRange()});
-$('mic').onclick=()=>{if(!SR){ed.focus();return say(/Win/.test(navigator.platform)?'Press the Windows key + H and talk. Windows types it here.':'Voice isn’t available here. Your keyboard’s own mic will work.')}
+function typeIn(t){ed.focus();if(at&&ed.contains(at.startContainer)){const s=getSelection();s.removeAllRanges();s.addRange(at)}const g=getSelection(),b=g.anchorNode?.nodeType===3?g.anchorNode.data.slice(0,g.anchorOffset):'';document.execCommand('insertText',false,(b&&!/\s$/.test(b)?' ':'')+t.trim())}
+if(app)window.randomsHeard=typeIn;
+$('mic').onclick=()=>{if(app){const g=getSelection();if(g.rangeCount&&ed.contains(g.anchorNode))at=g.getRangeAt(0).cloneRange();return app.talk()}if(!SR){ed.focus();return say(/Win/.test(navigator.platform)?'Press the Windows key + H and talk. Windows types it here.':'Voice isn’t available here. Your keyboard’s own mic will work.')}
  if(talking){talking=false;rec.stop();return}
  rec=new SR();rec.continuous=true;rec.interimResults=true;rec.lang=/^en/.test(navigator.language)?navigator.language:'en-GB';talking=true;
  const off=()=>{$('mic').classList.remove('on');$('mic').textContent='Speak';$('live').hidden=true};
  rec.onstart=()=>{$('mic').classList.add('on');$('mic').textContent='Stop'};
  rec.onresult=e=>{let live='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(!e.results[i].isFinal){live+=t;continue}
-  ed.focus();if(at&&ed.contains(at.startContainer)){const s=getSelection();s.removeAllRanges();s.addRange(at)}const g=getSelection(),b=g.anchorNode?.nodeType===3?g.anchorNode.data.slice(0,g.anchorOffset):'';document.execCommand('insertText',false,(b&&!/\s$/.test(b)?' ':'')+t.trim())}
+  typeIn(t)}
   $('live').hidden=!live;$('live').textContent=live};
  rec.onerror=e=>{if(e.error==='no-speech')return;talking=false;say(e.error==='not-allowed'?'The microphone is blocked for this app. Allow it from the icon at the top of the window.':e.error==='network'?'Voice needs the internet. Windows key + H may work offline.':'Voice stopped. Press Speak to try again.')};
  rec.onend=()=>{if(talking)try{return rec.start()}catch{}talking=false;off()};
@@ -663,7 +670,7 @@ function zip(files){const enc=new TextEncoder(),parts=[],dir=[];let off=0,n=0;co
   parts.push(u([4,0x04034b50],...H),nm,d);dir.push(u([4,0x02014b50],[2,20],...H,[2,0],[2,0],[2,0],[4,0],[4,off]),nm);off+=30+nm.length+d.length;n++}
  const L=dir.reduce((s,x)=>s+x.length,0);return new Blob([...parts,...dir,u([4,0x06054b50],[2,0],[2,0],[2,n],[2,n],[4,L],[4,off],[2,0])])}
 const fname=(s,x)=>s.replace(/[\\/:*?"<>|\n\r\t]+/g,' ').replace(/\s+/g,' ').trim().slice(0,90)+x;
-function save(filename,data){const a=mk('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=filename;a.click();say('Saved '+filename)}
+function save(filename,data){if(app){const b=data instanceof Blob?data:new Blob([data]),f=new FileReader();f.onload=()=>app.save(filename,/\.docx$/.test(filename)?'application/vnd.openxmlformats-officedocument.wordprocessingml.document':'application/json',String(f.result).split(',')[1]||'');return f.readAsDataURL(b)}const a=mk('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=filename;a.click();say('Saved '+filename)}
 $('exp').onclick=()=>{const h=$('expm').hidden;$('expm').hidden=!h;$('exp').setAttribute('aria-expanded',h)};addEventListener('click',e=>{if(!e.target.closest('.menu'))$('expm').hidden=true});
 $('expm').onclick=e=>{const x=e.target.dataset.x;if(!x)return;$('expm').hidden=true;const day=new Date().toLocaleDateString('en-CA');
  const inG=g=>[...E].filter(([,v])=>!v.trashed&&(v.group||'Unsorted')===g).sort(byOrder).map(v=>v[1]);
@@ -683,11 +690,11 @@ function setup(first){const g=LS.get('gh'),b=dlg(first?'Connect your writing':'S
  const owner=/^([\w-]+)\.github\.io$/.exec(location.hostname)?.[1],phone=/Android|iPhone|Mobile/.test(navigator.userAgent);
  if(g){f.append(mk('p','Backing up to '+g.repo+', which is private.'));const x=mk('button','Stop syncing on this device');f.append(x);x.onclick=()=>{LS.del('gh');location.reload()};f.append(mk('p','To replace the key, follow the steps below.'))}
  else f.append(mk('p',isDesk?'Your writing is saved as files on this computer. To have it on your phone and the web too, connect your private GitHub repository.':(first?'This screen is empty because your writing isn’t on this device yet. It is in your private GitHub store. ':'Your writing stays on this device only until you connect your private GitHub store. ')+'Connect once, and everything opens here, works offline and backs itself up.'));
- const ol=mk('ol'),l=()=>{const x=mk('li');ol.append(x);return x},a=mk('a','Open the key page on GitHub'),q=new URLSearchParams({name:'Randoms '+(isDesk?'computer':phone?'phone':'web')+' '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),description:'Lets Randoms open and back up my writing',expires_in:'365',contents:'write'});
+ const ol=mk('ol'),l=()=>{const x=mk('li');ol.append(x);return x},a=mk('a','Open the key page on GitHub'),q=new URLSearchParams({name:'Randoms '+(isDesk?'computer':app?'app':phone?'phone':'web')+' '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),description:'Lets Randoms open and back up my writing',expires_in:'365',contents:'write'});
  a.href='https://github.com/settings/personal-access-tokens/new?'+q;a.target='_blank';a.rel='noopener noreferrer';l().append(a,'. Sign in if it asks. The name, one-year limit and permission are filled in.');
- l().append('Under “Repository access”, choose “Only select repositories” and pick your private writing one, usually randoms-writing.');l().append('Press “Generate token”, copy the key, then come back here and paste it.');f.append(ol);if(!isDesk)f.append(mk('p','Do this in a normal browser window. A private or incognito one forgets your writing and the key when it closes, and can’t install the app.'));
- const l1=mk('label','Repository'),r=mk('input');r.id='gh-repo';r.placeholder='your-name/randoms-writing';r.value=g?.repo||(owner?owner+'/randoms-writing':'');r.autocomplete='off';r.autocapitalize='off';r.spellcheck=false;l1.append(r);const l2=mk('label','Key'),t=mk('input');t.id='gh-key';t.type='password';t.autocomplete='off';l2.append(t);
- const go=mk('button','Connect','go'),m=mk('p','','small');m.setAttribute('role','status');f.append(l1,l2,go);
+ l().append('Under “Repository access”, choose “Only select repositories” and pick your private writing one, usually randoms-writing.');l().append('Press “Generate token”, copy the key, then come back here and paste it.');f.append(ol);if(!isDesk&&!app)f.append(mk('p','Do this in a normal browser window. A private or incognito one forgets your writing and the key when it closes, and can’t install the app.'));
+ const l1=mk('label','Repository'),r=mk('input');r.id='gh-repo';r.placeholder='your-name/randoms-writing';r.value=g?.repo||app?.repo()||(owner?owner+'/randoms-writing':'');r.autocomplete='off';r.autocapitalize='off';r.spellcheck=false;l1.append(r);const l2=mk('label','Key'),t=mk('input');t.id='gh-key';t.type='password';t.autocomplete='off';l2.append(t);
+ const go=mk('button','Connect','go'),m=mk('p','','small');m.setAttribute('role','status');f.append(l1,l2,go);if(app){const ps=mk('button','Paste key');ps.onclick=()=>{const k=app.clip().trim();if(/^(github_pat_|ghp_)\w+$/.test(k)){t.value=k;m.textContent='Key pasted. Now tap Connect.'}else m.textContent='That isn’t a GitHub key. Copy it on GitHub first, then tap Paste key.'};go.before(ps)}
  if(first){const no=mk('button','Write without backup for now');no.onclick=()=>$('dlg').close();f.append(no)}
  f.append(m,mk('p','The key stays on this device. It lasts a year, then this app asks for a new one.','small'));
  go.onclick=async()=>{const repo=r.value.trim().replace(/^https:\/\/github\.com\//,'').replace(/(\.git)?\/?$/,''),token=t.value.trim();if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!token)return m.textContent='Fill in both. The repository looks like your-name/randoms-writing.';
@@ -695,7 +702,7 @@ function setup(first){const g=LS.get('gh'),b=dlg(first?'Connect your writing':'S
    if(!await github({repo:i.full_name,token}).canSave())return m.textContent='That key can read but not save. Make one with “Contents: Read and write”.';
    LS.set('gh',{repo:i.full_name,token});LS.set('arrived',1);location.reload()}catch(e){m.textContent=e.code==='auth'?'GitHub didn’t accept that key.':'Couldn’t reach GitHub. Try again.'}}}
 addEventListener('beforeinstallprompt',e=>{if(isDesk)return;e.preventDefault();$('inst').hidden=false;askInstall=$('inst').onclick=()=>{e.prompt();$('inst').hidden=true;askInstall=null;backLine()};backLine()});
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!app&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(!isDesk)navigator.storage?.persist?.().catch(()=>{});
 let tt;function say(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,5500)}
 
@@ -704,6 +711,9 @@ $('sort').value=LS.get('sort')||'place';
 let was=null;try{was=sessionStorage.getItem('rnd:cur')}catch{}
 was&&E.has(was)&&!E.get(was).trashed&&performance.getEntriesByType('navigation')[0]?.type==='reload'?open(was):blank();
 if(LS.get('arrived')){LS.del('arrived');$('app').classList.add('list')} // just connected: show the writing, not an empty page
+// the phone's back button, in the Android app: closes what is open, then goes to the list, then leaves
+window.randomsBack=()=>{if($('dlg').open){$('dlg').close();return true}if(!$('expm').hidden){$('expm').hidden=true;return true}if(came){$('rback').click();return true}if(!$('src').hidden){hideSource();return true}
+ if(narrow()&&!$('app').classList.contains('list')){$('app').classList.add('list');return true}if(bin){bin=false;list();return true}return false};
 window.randomsUp=true;backLine();connect();
 if(!isDesk){setInterval(backLine,30000);if(!LS.get('gh')&&!E.size)setup(true)}
 }
