@@ -4,6 +4,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;connect-src 'self' https://api.github.com;object-src 'none';base-uri 'none';form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0c4a50"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<script>
+/* the look, put on before the page appears. data-palette = the look (none = original), data-theme = light or dark.
+   Automatic leaves data-theme off, so the page follows Windows or the phone. The choice is kept on this device only. */
+(()=>{const K='rnd:look',R=document.documentElement,ALL=['dots','shapes','mixer','dial','sundown','foil','timetable','drawing','current'];
+let s={};try{s=JSON.parse(localStorage.getItem(K))||{}}catch{}
+let host=R.getAttribute('data-theme');
+const set=(n,v)=>v?R.setAttribute(n,v):R.removeAttribute(n);
+const watch=new MutationObserver(()=>{host=R.getAttribute('data-theme');put()});
+function put(){set('data-palette',ALL.includes(s.look)?s.look:null);set('data-theme',s.mode==='light'||s.mode==='dark'?s.mode:host);watch.takeRecords()}
+watch.observe(R,{attributes:true,attributeFilter:['data-theme']});put();
+window.randomsLook={get:()=>({look:ALL.includes(s.look)?s.look:'original',mode:s.mode||'auto'}),
+ set(p){s={...s,...p};put();try{localStorage.setItem(K,JSON.stringify(s))}catch{}}}})();
+</script>
 <style>
 @font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
 @font-face{font-family:Literata;src:url(fonts/literata.woff2) format("woff2");font-weight:200 900;font-display:swap}
@@ -87,10 +100,151 @@ dialog::backdrop{background:#04191c99}
 @media(max-width:760px){#app.split #work{grid-template-columns:minmax(0,1fr);grid-template-rows:42% minmax(0,1fr)}#src{border-inline-end:0;border-bottom:1px solid var(--line)}#app{grid-template-columns:minmax(0,1fr)}#app.list main,#app:not(.list) aside{display:none}#back{display:block}
 .sheet{padding:20px 18px 40vh}#name{font-size:32px}.bar{flex-wrap:nowrap;overflow-x:auto}.bar>*{flex:none}.gap{display:none}.pop{position:fixed;inset-inline:12px;top:54px;width:auto}.bar button{min-width:44px;height:44px}}
 @media(prefers-reduced-motion:no-preference){#mic.on{animation:p 1.4s infinite alternate}@keyframes p{to{opacity:.65}}}
-</style></head><body>
+</style>
+<!-- Theme pack 1.0, fonts then colours: never edit these two here; change the master and copy it in again. -->
+<style>
+/* Theme pack 1.0: fonts. This is the only place that names a font.
+   To swap one: put the new file in fonts/, add its @font-face line, then change the look's line below.
+   --font-h = headings, --font-t = text. Load this file and themes.css after the app's own styles. */
+@font-face{font-family:'Inter Tight';src:url(fonts/tight.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Hepta Slab';src:url(fonts/hepta.woff2) format('woff2');font-weight:1 900;font-display:swap}
+@font-face{font-family:'Jost';src:url(fonts/jost.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Bodoni Moda';src:url(fonts/bodoni.woff2) format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:'Anybody';src:url(fonts/anybody.woff2) format('woff2');font-weight:100 900;font-display:swap;font-stretch:50% 150%}
+@font-face{font-family:'Barlow Condensed';src:url(fonts/barlow.woff2) format('woff2');font-weight:500;font-display:swap}
+
+:root[data-palette=dots]{--font-h:'Hepta Slab','Segoe UI',sans-serif;--font-t:'Inter Tight','Segoe UI',sans-serif;}
+:root[data-palette=shapes]{--font-h:'Jost','Segoe UI',sans-serif;--font-t:'Jost','Segoe UI',sans-serif;}
+:root[data-palette=mixer]{--font-h:'Inter Tight','Segoe UI',sans-serif;--font-t:'Inter Tight','Segoe UI',sans-serif;}
+:root[data-palette=dial]{--font-h:'Bodoni Moda','Segoe UI',sans-serif;--font-t:'Inter Tight','Segoe UI',sans-serif;}
+:root[data-palette=sundown]{--font-h:'Anybody','Segoe UI',sans-serif;--font-t:'Inter Tight','Segoe UI',sans-serif;}
+:root[data-palette=foil]{--font-h:'Inter Tight','Segoe UI',sans-serif;--font-t:'Inter Tight','Segoe UI',sans-serif;}
+:root[data-palette=timetable]{--font-h:'Inter Tight','Segoe UI',sans-serif;--font-t:'Inter Tight','Segoe UI',sans-serif;}
+:root[data-palette=drawing]{--font-h:'Barlow Condensed','Segoe UI',sans-serif;--font-t:'Inter Tight','Segoe UI',sans-serif;}
+:root[data-palette=current]{--font-h:'Inter Tight','Segoe UI',sans-serif;--font-t:'Inter Tight','Segoe UI',sans-serif;}
+</style>
+<style>
+/* Theme pack 1.0: nine looks, each light and dark. FROZEN: never edit a copy; change the master, raise the version, copy it out again.
+   data-palette = the look, data-theme = light | dark, both on <html>. Leave data-theme off to follow Windows.
+   Load after the app's own styles, with fonts.css. Colours here are the same as in themes.json.
+   --acc is for fills and large marks; text in the accent colour uses --acc-text.
+   Coloured words may sit on --bg, --panel and --soft. On --nv use only --ink or --mute. */
+:root{--pack-version:"1.0"}
+
+/* Dots: first opened in dark mode */
+:root[data-palette=dots]{--r:10px;--ms:300ms;color-scheme:light;--bg:#ffffff;--panel:#ffffff;--soft:#f0f0f0;--nv:#e0e0e0;--line:#cccccc;--ink:#000000;--mute:#626262;--acc:#d6096f;--acc-text:#d2096d;--acc-ink:#ffffff;--acc2:#000000;--mark:#5b3fd6;--ok:#1d7a58;--bad:#c4203c;--warn:#8a5600;--on-solid:#ffffff;}
+:root[data-palette=dots][data-theme=dark]{color-scheme:dark;--bg:#000000;--panel:#0b0b0d;--soft:#1a1a1c;--nv:#28282a;--line:#3c3c3d;--ink:#ffffff;--mute:#949494;--acc:#ff3d9a;--acc-text:#ff3d9a;--acc-ink:#000000;--acc2:#ffffff;--mark:#b9a4f2;--ok:#6ad9ad;--bad:#ff9aa6;--warn:#f7c16a;--on-solid:#000000;}
+@media(prefers-color-scheme:dark){:root[data-palette=dots]:not([data-theme]){color-scheme:dark;--bg:#000000;--panel:#0b0b0d;--soft:#1a1a1c;--nv:#28282a;--line:#3c3c3d;--ink:#ffffff;--mute:#949494;--acc:#ff3d9a;--acc-text:#ff3d9a;--acc-ink:#000000;--acc2:#ffffff;--mark:#b9a4f2;--ok:#6ad9ad;--bad:#ff9aa6;--warn:#f7c16a;--on-solid:#000000;}}
+/* Shapes: first opened in light mode */
+:root[data-palette=shapes]{--r:0px;--ms:500ms;color-scheme:light;--bg:#ffffff;--panel:#ffffff;--soft:#f0f0f0;--nv:#e0e0e0;--line:#cccccc;--ink:#000000;--mute:#626262;--acc:#ff3b14;--acc-text:#cc2f10;--acc-ink:#000000;--acc2:#000000;--mark:#1d4ed8;--ok:#1d7a58;--bad:#c4203c;--warn:#8a5600;--on-solid:#ffffff;}
+:root[data-palette=shapes][data-theme=dark]{color-scheme:dark;--bg:#000000;--panel:#0d0d0d;--soft:#1c1c1c;--nv:#2a2a2a;--line:#3d3d3d;--ink:#ffffff;--mute:#949494;--acc:#ff3b14;--acc-text:#ff3b14;--acc-ink:#000000;--acc2:#ffffff;--mark:#8fb0ff;--ok:#6ad9ad;--bad:#ff9aa6;--warn:#f7c16a;--on-solid:#000000;}
+@media(prefers-color-scheme:dark){:root[data-palette=shapes]:not([data-theme]){color-scheme:dark;--bg:#000000;--panel:#0d0d0d;--soft:#1c1c1c;--nv:#2a2a2a;--line:#3d3d3d;--ink:#ffffff;--mute:#949494;--acc:#ff3b14;--acc-text:#ff3b14;--acc-ink:#000000;--acc2:#ffffff;--mark:#8fb0ff;--ok:#6ad9ad;--bad:#ff9aa6;--warn:#f7c16a;--on-solid:#000000;}}
+/* Mixer: first opened in dark mode */
+:root[data-palette=mixer]{--r:6px;--ms:220ms;color-scheme:light;--bg:#dfe1e0;--panel:#f3f4f3;--soft:#e6e7e6;--nv:#d8dad9;--line:#c7c8c8;--ink:#16181a;--mute:#5c5e5f;--acc:#0a7d47;--acc-text:#0b7142;--acc-ink:#ffffff;--acc2:#5b6165;--mark:#5b3fd6;--ok:#1c6f51;--bad:#bd203b;--warn:#8a5600;--on-solid:#ffffff;}
+:root[data-palette=mixer][data-theme=dark]{color-scheme:dark;--bg:#1c1e20;--panel:#2a2d30;--soft:#36393c;--nv:#424447;--line:#525456;--ink:#f0f0f0;--mute:#b2b2b3;--acc:#f2ff00;--acc-text:#f2ff00;--acc-ink:#000000;--acc2:#a9adac;--mark:#b9a4f2;--ok:#6ad9ad;--bad:#ff9aa6;--warn:#f7c16a;--on-solid:#000000;}
+@media(prefers-color-scheme:dark){:root[data-palette=mixer]:not([data-theme]){color-scheme:dark;--bg:#1c1e20;--panel:#2a2d30;--soft:#36393c;--nv:#424447;--line:#525456;--ink:#f0f0f0;--mute:#b2b2b3;--acc:#f2ff00;--acc-text:#f2ff00;--acc-ink:#000000;--acc2:#a9adac;--mark:#b9a4f2;--ok:#6ad9ad;--bad:#ff9aa6;--warn:#f7c16a;--on-solid:#000000;}}
+/* Dial: first opened in dark mode */
+:root[data-palette=dial]{--r:2px;--ms:300ms;color-scheme:light;--bg:#fbf1f1;--panel:#ffffff;--soft:#f2f0f0;--nv:#e6e1e2;--line:#d5cdce;--ink:#2b050c;--mute:#785c60;--acc:#8c1026;--acc-text:#8c1026;--acc-ink:#ffffff;--acc2:#5a0616;--mark:#5b3fd6;--ok:#1d7a58;--bad:#c4203c;--warn:#8a5600;--on-solid:#ffffff;}
+:root[data-palette=dial][data-theme=dark]{color-scheme:dark;--bg:#5a0616;--panel:#6b0d1f;--soft:#741b2c;--nv:#7d2838;--line:#893a49;--ink:#fff0f0;--mute:#d0adb1;--acc:#ff9a8f;--acc-text:#ff9a8f;--acc-ink:#000000;--acc2:#ffd9d4;--mark:#e3ccff;--ok:#6ad9ad;--bad:#ff9aa6;--warn:#f7c16a;--on-solid:#000000;}
+@media(prefers-color-scheme:dark){:root[data-palette=dial]:not([data-theme]){color-scheme:dark;--bg:#5a0616;--panel:#6b0d1f;--soft:#741b2c;--nv:#7d2838;--line:#893a49;--ink:#fff0f0;--mute:#d0adb1;--acc:#ff9a8f;--acc-text:#ff9a8f;--acc-ink:#000000;--acc2:#ffd9d4;--mark:#e3ccff;--ok:#6ad9ad;--bad:#ff9aa6;--warn:#f7c16a;--on-solid:#000000;}}
+/* Sundown: first opened in dark mode */
+:root[data-palette=sundown]{--r:6px;--ms:400ms;color-scheme:light;--bg:#eefbf7;--panel:#ffffff;--soft:#f0f1f2;--nv:#e1e3e4;--line:#cdd0d2;--ink:#04121f;--mute:#58666d;--acc:#00795a;--acc-text:#00795a;--acc-ink:#ffffff;--acc2:#0a66d6;--mark:#6a35c9;--ok:#1d7a58;--bad:#c4203c;--warn:#8a5600;--on-solid:#ffffff;}
+:root[data-palette=sundown][data-theme=dark]{color-scheme:dark;--bg:#04121f;--panel:#0a1d2e;--soft:#162b3a;--nv:#233846;--line:#334a56;--ink:#d8fff6;--mute:#88a5a5;--acc:#19ffb2;--acc-text:#19ffb2;--acc-ink:#000000;--acc2:#4d9dff;--mark:#c9a6ff;--ok:#6ad9ad;--bad:#ff9aa6;--warn:#f7c16a;--on-solid:#000000;}
+@media(prefers-color-scheme:dark){:root[data-palette=sundown]:not([data-theme]){color-scheme:dark;--bg:#04121f;--panel:#0a1d2e;--soft:#162b3a;--nv:#233846;--line:#334a56;--ink:#d8fff6;--mute:#88a5a5;--acc:#19ffb2;--acc-text:#19ffb2;--acc-ink:#000000;--acc2:#4d9dff;--mark:#c9a6ff;--ok:#6ad9ad;--bad:#ff9aa6;--warn:#f7c16a;--on-solid:#000000;}}
+/* Foil cards: first opened in dark mode */
+:root[data-palette=foil]{--r:20px;--ms:260ms;color-scheme:light;--bg:#e9e6ff;--panel:#ffffff;--soft:#f1f1f4;--nv:#e4e3e8;--line:#d1d0d9;--ink:#1b1440;--mute:#655f84;--acc:#5b3fd6;--acc-text:#5b3fd6;--acc-ink:#ffffff;--acc2:#c2478a;--mark:#8a3ad1;--ok:#1d7557;--bad:#c4203c;--warn:#8a5600;--on-solid:#ffffff;}
+:root[data-palette=foil][data-theme=dark]{color-scheme:dark;--bg:#0b0b12;--panel:#171722;--soft:#25252f;--nv:#33333d;--line:#45454e;--ink:#ffffff;--mute:#9d9d9f;--acc:#c9a6ff;--acc-text:#c9a6ff;--acc-ink:#000000;--acc2:#8fd3ff;--mark:#ff9fd0;--ok:#6ad9ad;--bad:#ff9aa6;--warn:#f7c16a;--on-solid:#000000;}
+@media(prefers-color-scheme:dark){:root[data-palette=foil]:not([data-theme]){color-scheme:dark;--bg:#0b0b12;--panel:#171722;--soft:#25252f;--nv:#33333d;--line:#45454e;--ink:#ffffff;--mute:#9d9d9f;--acc:#c9a6ff;--acc-text:#c9a6ff;--acc-ink:#000000;--acc2:#8fd3ff;--mark:#ff9fd0;--ok:#6ad9ad;--bad:#ff9aa6;--warn:#f7c16a;--on-solid:#000000;}}
+/* Timetable: first opened in light mode */
+:root[data-palette=timetable]{--r:0px;--ms:200ms;color-scheme:light;--bg:#ffd900;--panel:#ffe95c;--soft:#f0db56;--nv:#e0cd51;--line:#ccba4a;--ink:#000000;--mute:#625400;--acc:#000000;--acc-text:#000000;--acc-ink:#ffd900;--acc2:#7a1200;--mark:#3a1a9e;--ok:#1a6b4d;--bad:#b61e38;--warn:#865300;--on-solid:#ffffff;}
+:root[data-palette=timetable][data-theme=dark]{color-scheme:dark;--bg:#000000;--panel:#101000;--soft:#1e1c00;--nv:#2d2800;--line:#403800;--ink:#ffd900;--mute:#a78e00;--acc:#ffd900;--acc-text:#ffd900;--acc-ink:#000000;--acc2:#ffffff;--mark:#c9b8ff;--ok:#6ad9ad;--bad:#ff9aa6;--warn:#f7c16a;--on-solid:#000000;}
+@media(prefers-color-scheme:dark){:root[data-palette=timetable]:not([data-theme]){color-scheme:dark;--bg:#000000;--panel:#101000;--soft:#1e1c00;--nv:#2d2800;--line:#403800;--ink:#ffd900;--mute:#a78e00;--acc:#ffd900;--acc-text:#ffd900;--acc-ink:#000000;--acc2:#ffffff;--mark:#c9b8ff;--ok:#6ad9ad;--bad:#ff9aa6;--warn:#f7c16a;--on-solid:#000000;}}
+/* Working drawing: first opened in dark mode */
+:root[data-palette=drawing]{--r:0px;--ms:700ms;color-scheme:light;--bg:#f4f6f8;--panel:#ffffff;--soft:#f0f2f6;--nv:#e2e5ed;--line:#ced4e1;--ink:#0b2a6b;--mute:#4f6594;--acc:#0c3a9c;--acc-text:#0c3a9c;--acc-ink:#ffffff;--acc2:#5b6f9c;--mark:#6a35c9;--ok:#1d7a58;--bad:#c4203c;--warn:#8a5600;--on-solid:#ffffff;}
+:root[data-palette=drawing][data-theme=dark]{color-scheme:dark;--bg:#111111;--panel:#1a1a1a;--soft:#282524;--nv:#35312f;--line:#48403d;--ink:#ffd9c9;--mute:#af968b;--acc:#ff5a1f;--acc-text:#ff5a1f;--acc-ink:#000000;--acc2:#ff9a70;--mark:#c9b8ff;--ok:#6ad9ad;--bad:#ff9aa6;--warn:#f7c16a;--on-solid:#000000;}
+@media(prefers-color-scheme:dark){:root[data-palette=drawing]:not([data-theme]){color-scheme:dark;--bg:#111111;--panel:#1a1a1a;--soft:#282524;--nv:#35312f;--line:#48403d;--ink:#ffd9c9;--mute:#af968b;--acc:#ff5a1f;--acc-text:#ff5a1f;--acc-ink:#000000;--acc2:#ff9a70;--mark:#c9b8ff;--ok:#6ad9ad;--bad:#ff9aa6;--warn:#f7c16a;--on-solid:#000000;}}
+/* Current: first opened in light mode */
+:root[data-palette=current]{--r:22px;--ms:400ms;color-scheme:light;--bg:#f2f4ff;--panel:#ffffff;--soft:#f1f1f7;--nv:#e2e3f0;--line:#cfd1e6;--ink:#0f1780;--mute:#575ea8;--acc:#1b2bff;--acc-text:#1b2bff;--acc-ink:#ffffff;--acc2:#d42a1c;--mark:#7a2bd1;--ok:#1d7a58;--bad:#c4203c;--warn:#8a5600;--on-solid:#ffffff;}
+:root[data-palette=current][data-theme=dark]{color-scheme:dark;--bg:#050507;--panel:#101016;--soft:#1c1e24;--nv:#282c32;--line:#373e45;--ink:#d5f8ff;--mute:#83989d;--acc:#ff3d9a;--acc-text:#ff3d9a;--acc-ink:#000000;--acc2:#8ff0ff;--mark:#c9a6ff;--ok:#6ad9ad;--bad:#ff9aa6;--warn:#f7c16a;--on-solid:#000000;}
+@media(prefers-color-scheme:dark){:root[data-palette=current]:not([data-theme]){color-scheme:dark;--bg:#050507;--panel:#101016;--soft:#1c1e24;--nv:#282c32;--line:#373e45;--ink:#d5f8ff;--mute:#83989d;--acc:#ff3d9a;--acc-text:#ff3d9a;--acc-ink:#000000;--acc2:#8ff0ff;--mark:#c9a6ff;--ok:#6ad9ad;--bad:#ff9aa6;--warn:#f7c16a;--on-solid:#000000;}}
+</style>
+<!-- how the looks fit this app, and the Looks window -->
+<style>
+/* How the nine looks from Theme pack 1.0 land on this app. Loads last, after the pack.
+   Every rule in part 1 needs data-palette, so the original look (no data-palette) is untouched. Part 2 is the picker itself. */
+
+/* ---------- 1. the looks ---------- */
+:root[data-palette]{
+--page:var(--bg);--dim:var(--mute);--side:var(--soft);--side2:var(--nv);--sideink:var(--ink);--sidedim:var(--mute);
+--hot:var(--acc);--hotink:var(--acc-text);
+--add:color-mix(in srgb,var(--ok) 22%,var(--bg));--del:color-mix(in srgb,var(--bad) 22%,var(--bg));
+--rs:min(var(--r),12px)}
+[data-palette] body,[data-palette] #ed,[data-palette] .read,[data-palette] #pt,[data-palette] #live{font-family:var(--font-t)}
+[data-palette] #pt,[data-palette] #live{font-style:normal}
+[data-palette] :is(.brand,#name,.dh h2,.db h3,#ed h3,.read h3){font-family:var(--font-h)}
+[data-palette=drawing] :is(.brand,#name,.dh h2,.db h3,#ed h3,.read h3){font-weight:500} /* this font has one weight */
+[data-palette] :focus-visible{outline-color:var(--acc-text)}
+[data-palette] :is(button,.it,.grp,.find input,.find select,.bar select,.meta input[list]){border-radius:var(--rs)}
+[data-palette] :is(.acts button,.card,.pop,#toast){border-radius:var(--r)}
+[data-palette] dialog{border-radius:var(--r)}
+[data-palette] :is(ins,del){border-radius:min(var(--r),3px)}
+[data-palette] #new,[data-palette] #mic.on{background:var(--acc);color:var(--acc-ink)}
+[data-palette] .find option{background:var(--panel);color:var(--ink)}
+[data-palette] aside{border-inline-end:1px solid var(--line)}
+[data-palette] .it i{color:var(--warn)}
+[data-palette] .it:hover i{color:var(--ink)} /* coloured words are not allowed on --nv */
+[data-palette] .it[aria-current=true],[data-palette] .it[aria-current=true] :is(span,i){background:var(--acc);color:var(--acc-ink)}
+[data-palette] .pop button:hover{background:var(--soft)}
+[data-palette] .pop,[data-palette] dialog{border:1px solid var(--line)}
+[data-palette] ins{text-decoration:underline} /* added words have a mark as well as a colour */
+[data-palette] .meta input[type=checkbox]{accent-color:var(--acc)}
+[data-palette] dialog::backdrop{background:#000000a6}
+[data-palette] .brand path:nth-child(1){fill:var(--acc)}
+[data-palette] .brand path:nth-child(2){fill:var(--acc2)}
+[data-palette] .brand path:nth-child(4){fill:var(--mute)}
+[data-palette] .brand path:is(:nth-child(3),:nth-child(5)){fill:var(--ink)}
+[data-palette] #mic.on{animation:none} /* nothing moves on its own; the button says Stop */
+@media(prefers-reduced-motion:no-preference){
+[data-palette] :is(button,.it){transition:background-color var(--ms),color var(--ms),transform calc(var(--ms)/3)}
+[data-palette] button:not(:disabled):active{transform:translateY(2px)}}
+
+/* the suggestion's source, the sync form */
+[data-palette] :is(.sh h2){font-family:var(--font-h)}
+[data-palette=drawing] .sh h2{font-weight:500}
+[data-palette] :is(#gh-repo,#gh-key){border-radius:var(--rs)}
+[data-palette] #gh-repo::placeholder{color:var(--dim);opacity:1}
+[data-palette] #sbody .hit{--hit:color-mix(in srgb,var(--acc) 16%,var(--soft));background:var(--hit);box-shadow:0 0 0 6px var(--hit);color:var(--ink);border-radius:min(var(--r),6px)}
+[data-palette] .sh button:hover,[data-palette] .card button:hover{background:var(--nv)}
+
+/* ---------- 2. the picker, in any look ---------- */
+.lk-mode{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.lk-mode button,.lk-rate button,.lk-copy button{border:1px solid var(--line)}
+.lk-mode button{min-height:44px;padding:0 16px}
+.lk-mode button[aria-pressed=true],.lk-rate button[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:var(--ink);font-weight:600}
+.lk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:22px 18px;margin:18px 0}
+button.lk-prev{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;line-height:0}
+button.lk-prev svg{width:100%;height:auto;display:block}
+button.lk-prev[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+button.lk-prev:focus-visible{outline:3px dashed var(--ink);outline-offset:4px}
+.lk-name{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline;margin:10px 0 6px}
+.lk-name b{font-size:16px}
+.lk-rate{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:6px}
+.lk-rate button{padding:0 4px}
+.lk-note{width:100%;height:38px;border:1px solid var(--line);background:none;border-radius:8px;padding:0 10px;font-size:15px;color:var(--ink)}
+.lk-note::placeholder{color:var(--dim);opacity:1}
+.lk-copy{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lk-text{width:100%;height:190px;margin-top:10px;border:1px solid var(--line);background:none;color:var(--ink);font:15px/1.45 inherit;padding:10px}
+[data-palette] :is(button.lk-prev,.lk-note){border-radius:var(--rs)}
+@media(max-width:760px){.lk-rate button{min-height:44px}.lk-note{height:44px;font-size:16px}}
+/* the Looks button: beside the name, and in the toolbar when the window is narrow and the list is hidden */
+.brand button{margin-inline-start:auto;background:var(--side2);color:var(--sideink);font-size:15px;font-weight:600;min-height:34px;padding:0 16px}
+#looks2{display:none}
+@media(max-width:760px){#looks2{display:block;font-weight:600}.brand button{min-height:44px}}
+</style>
+</head><body>
 <div id="app">
 <aside aria-label="Your Randoms">
- <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#ff5b2e" d="M33 34 20 6l25 21z"/><path fill="#ffb199" d="M33 34 45 27 58 47z"/><path fill="#eefafa" d="M33 34 58 47 24 50z"/><path fill="#a5cfd2" d="M33 34 24 50 8 22z"/><path fill="#eefafa" d="M8 22 2 27l9 1z"/></svg>Randoms</div>
+ <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#ff5b2e" d="M33 34 20 6l25 21z"/><path fill="#ffb199" d="M33 34 45 27 58 47z"/><path fill="#eefafa" d="M33 34 58 47 24 50z"/><path fill="#a5cfd2" d="M33 34 24 50 8 22z"/><path fill="#eefafa" d="M8 22 2 27l9 1z"/></svg>Randoms<button id="looks">Looks</button></div>
  <div class="acts"><button id="new" title="Alt+N">New Random</button><button id="ask">What should I write?</button></div>
  <div class="find"><input id="q" type="search" placeholder="Search everything" aria-label="Search everything" title="Ctrl+K"><select id="sort" aria-label="Arrange by"><option value="place">By group</option><option value="new">Newest</option><option value="num">By number</option></select></div>
  <div id="list"></div>
@@ -98,7 +252,7 @@ dialog::backdrop{background:#04191c99}
 </aside>
 <main>
  <div class="bar" role="toolbar" aria-label="Formatting">
-  <button id="back">All</button>
+  <button id="back">All</button><button id="looks2">Looks</button>
   <button data-c="undo" title="Undo (Ctrl+Z)">Undo</button><button data-c="redo" title="Redo (Ctrl+Y)">Redo</button><span class="sep"></span>
   <select id="style" aria-label="Paragraph style"><option value="p">Normal</option><option value="h3">Heading</option><option value="blockquote">Quote</option></select>
   <button data-c="bold" title="Bold (Ctrl+B)"><b>B</b></button><button data-c="italic" title="Italic (Ctrl+I)"><i>I</i></button><button data-c="underline" title="Underline (Ctrl+U)"><u>U</u></button><button data-c="strikeThrough" title="Strikethrough"><s>S</s></button>
@@ -120,6 +274,72 @@ dialog::backdrop{background:#04191c99}
 </main></div>
 <dialog id="dlg"><div class="dh"><h2 id="dt"></h2><button id="dx">Close</button></div><div class="db" id="dbody"></div></dialog>
 <div id="toast" role="status" hidden></div><input type="file" id="file" accept=".json" hidden>
+<script>
+/* Randoms: the Looks window. Nine looks on trial beside the original, each with Keep / Maybe / Bin, a note and the days it was used.
+   Ratings are kept in this browser under 'rnd:looks', apart from the writing. They do not sync.
+   They are not part of a Randoms backup file; "Copy my ratings" gives them as text. */
+window.randomsLooks=({mk,dlg,say})=>{
+const LOOKS=[['original','Original'],['dots','Dots'],['shapes','Shapes'],['mixer','Mixer'],['dial','Dial'],['sundown','Sundown'],['foil','Foil cards'],['timetable','Timetable'],['drawing','Working drawing'],['current','Current']];
+const MODES=[['light','Light'],['dark','Dark'],['auto','Automatic']],DAY=180; // a look counts for a day after 3 minutes in use
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const day=()=>new Date().toLocaleDateString('en-CA');
+
+/* ---------- ratings: the newest rating wins, days are added together ---------- */
+function merge(a,b){const o={};for(const[k]of LOOKS){const x=a?.[k]||{},y=b?.[k]||{},n=(+y.at||0)>(+x.at||0)?y:x,days=[...new Set([...(x.days||[]),...(y.days||[])])].map(String).sort();
+ if(n.at||days.length)o[k]={v:n.v?String(n.v):null,note:String(n.note||''),at:+n.at||0,days}}return o}
+let L=merge(get('rnd:looks'));
+function save(k,patch){L=merge(L,get('rnd:looks'));L[k]={v:null,note:'',at:0,days:[],...L[k],...patch};put('rnd:looks',L)}
+setInterval(()=>{if(document.hidden||!document.hasFocus())return;const k=randomsLook.get().look,d=day();let s=get('rnd:looksec');if(s?.d!==d)s={d,sec:{}};
+ s.sec[k]=(s.sec[k]||0)+15;put('rnd:looksec',s);if(s.sec[k]>=DAY&&!L[k]?.days?.includes(d)){save(k,{days:[...(L[k]?.days||[]),d]});refresh()}},15000);
+const used=k=>{const n=L[k]?.days?.length||0;return n?'used '+n+(n===1?' day':' days'):'not used yet'};
+const text=()=>'My ratings of the looks in Randoms, '+day()+'\n\n'+LOOKS.map(([k,n])=>{const l=L[k]||{};return n+': '+(l.v||'no rating')+', '+used(k)+(l.note?'. '+l.note:'')}).join('\n')+'\n';
+
+/* ---------- the window ---------- */
+const pack=Object.fromEntries([{"key":"dots","name":"Dots","home":"dark","headingFont":"Hepta Slab, spaced capitals","textFont":"Inter Tight","radius":10,"motionMs":300,"light":{"bg":"#ffffff","panel":"#ffffff","soft":"#f0f0f0","nv":"#e0e0e0","line":"#cccccc","ink":"#000000","mute":"#626262","acc":"#d6096f","acc-text":"#d2096d","acc-ink":"#ffffff","acc2":"#000000","mark":"#5b3fd6","ok":"#1d7a58","bad":"#c4203c","warn":"#8a5600","on-solid":"#ffffff"},"dark":{"bg":"#000000","panel":"#0b0b0d","soft":"#1a1a1c","nv":"#28282a","line":"#3c3c3d","ink":"#ffffff","mute":"#949494","acc":"#ff3d9a","acc-text":"#ff3d9a","acc-ink":"#000000","acc2":"#ffffff","mark":"#b9a4f2","ok":"#6ad9ad","bad":"#ff9aa6","warn":"#f7c16a","on-solid":"#000000"}},{"key":"shapes","name":"Shapes","home":"light","headingFont":"Jost","textFont":"Jost","radius":0,"motionMs":500,"light":{"bg":"#ffffff","panel":"#ffffff","soft":"#f0f0f0","nv":"#e0e0e0","line":"#cccccc","ink":"#000000","mute":"#626262","acc":"#ff3b14","acc-text":"#cc2f10","acc-ink":"#000000","acc2":"#000000","mark":"#1d4ed8","ok":"#1d7a58","bad":"#c4203c","warn":"#8a5600","on-solid":"#ffffff"},"dark":{"bg":"#000000","panel":"#0d0d0d","soft":"#1c1c1c","nv":"#2a2a2a","line":"#3d3d3d","ink":"#ffffff","mute":"#949494","acc":"#ff3b14","acc-text":"#ff3b14","acc-ink":"#000000","acc2":"#ffffff","mark":"#8fb0ff","ok":"#6ad9ad","bad":"#ff9aa6","warn":"#f7c16a","on-solid":"#000000"}},{"key":"mixer","name":"Mixer","home":"dark","headingFont":"Inter Tight","textFont":"Inter Tight","radius":6,"motionMs":220,"light":{"bg":"#dfe1e0","panel":"#f3f4f3","soft":"#e6e7e6","nv":"#d8dad9","line":"#c7c8c8","ink":"#16181a","mute":"#5c5e5f","acc":"#0a7d47","acc-text":"#0b7142","acc-ink":"#ffffff","acc2":"#5b6165","mark":"#5b3fd6","ok":"#1c6f51","bad":"#bd203b","warn":"#8a5600","on-solid":"#ffffff"},"dark":{"bg":"#1c1e20","panel":"#2a2d30","soft":"#36393c","nv":"#424447","line":"#525456","ink":"#f0f0f0","mute":"#b2b2b3","acc":"#f2ff00","acc-text":"#f2ff00","acc-ink":"#000000","acc2":"#a9adac","mark":"#b9a4f2","ok":"#6ad9ad","bad":"#ff9aa6","warn":"#f7c16a","on-solid":"#000000"}},{"key":"dial","name":"Dial","home":"dark","headingFont":"Bodoni Moda, spaced capitals","textFont":"Inter Tight","radius":2,"motionMs":300,"light":{"bg":"#fbf1f1","panel":"#ffffff","soft":"#f2f0f0","nv":"#e6e1e2","line":"#d5cdce","ink":"#2b050c","mute":"#785c60","acc":"#8c1026","acc-text":"#8c1026","acc-ink":"#ffffff","acc2":"#5a0616","mark":"#5b3fd6","ok":"#1d7a58","bad":"#c4203c","warn":"#8a5600","on-solid":"#ffffff"},"dark":{"bg":"#5a0616","panel":"#6b0d1f","soft":"#741b2c","nv":"#7d2838","line":"#893a49","ink":"#fff0f0","mute":"#d0adb1","acc":"#ff9a8f","acc-text":"#ff9a8f","acc-ink":"#000000","acc2":"#ffd9d4","mark":"#e3ccff","ok":"#6ad9ad","bad":"#ff9aa6","warn":"#f7c16a","on-solid":"#000000"}},{"key":"sundown","name":"Sundown","home":"dark","headingFont":"Anybody, wide","textFont":"Inter Tight","radius":6,"motionMs":400,"light":{"bg":"#eefbf7","panel":"#ffffff","soft":"#f0f1f2","nv":"#e1e3e4","line":"#cdd0d2","ink":"#04121f","mute":"#58666d","acc":"#00795a","acc-text":"#00795a","acc-ink":"#ffffff","acc2":"#0a66d6","mark":"#6a35c9","ok":"#1d7a58","bad":"#c4203c","warn":"#8a5600","on-solid":"#ffffff"},"dark":{"bg":"#04121f","panel":"#0a1d2e","soft":"#162b3a","nv":"#233846","line":"#334a56","ink":"#d8fff6","mute":"#88a5a5","acc":"#19ffb2","acc-text":"#19ffb2","acc-ink":"#000000","acc2":"#4d9dff","mark":"#c9a6ff","ok":"#6ad9ad","bad":"#ff9aa6","warn":"#f7c16a","on-solid":"#000000"}},{"key":"foil","name":"Foil cards","home":"dark","headingFont":"Inter Tight","textFont":"Inter Tight","radius":20,"motionMs":260,"light":{"bg":"#e9e6ff","panel":"#ffffff","soft":"#f1f1f4","nv":"#e4e3e8","line":"#d1d0d9","ink":"#1b1440","mute":"#655f84","acc":"#5b3fd6","acc-text":"#5b3fd6","acc-ink":"#ffffff","acc2":"#c2478a","mark":"#8a3ad1","ok":"#1d7557","bad":"#c4203c","warn":"#8a5600","on-solid":"#ffffff"},"dark":{"bg":"#0b0b12","panel":"#171722","soft":"#25252f","nv":"#33333d","line":"#45454e","ink":"#ffffff","mute":"#9d9d9f","acc":"#c9a6ff","acc-text":"#c9a6ff","acc-ink":"#000000","acc2":"#8fd3ff","mark":"#ff9fd0","ok":"#6ad9ad","bad":"#ff9aa6","warn":"#f7c16a","on-solid":"#000000"}},{"key":"timetable","name":"Timetable","home":"light","headingFont":"Inter Tight, heavy and tight","textFont":"Inter Tight","radius":0,"motionMs":200,"light":{"bg":"#ffd900","panel":"#ffe95c","soft":"#f0db56","nv":"#e0cd51","line":"#ccba4a","ink":"#000000","mute":"#625400","acc":"#000000","acc-text":"#000000","acc-ink":"#ffd900","acc2":"#7a1200","mark":"#3a1a9e","ok":"#1a6b4d","bad":"#b61e38","warn":"#865300","on-solid":"#ffffff"},"dark":{"bg":"#000000","panel":"#101000","soft":"#1e1c00","nv":"#2d2800","line":"#403800","ink":"#ffd900","mute":"#a78e00","acc":"#ffd900","acc-text":"#ffd900","acc-ink":"#000000","acc2":"#ffffff","mark":"#c9b8ff","ok":"#6ad9ad","bad":"#ff9aa6","warn":"#f7c16a","on-solid":"#000000"}},{"key":"drawing","name":"Working drawing","home":"dark","headingFont":"Barlow Condensed","textFont":"Barlow Condensed for labels, Inter Tight for reading","radius":0,"motionMs":700,"light":{"bg":"#f4f6f8","panel":"#ffffff","soft":"#f0f2f6","nv":"#e2e5ed","line":"#ced4e1","ink":"#0b2a6b","mute":"#4f6594","acc":"#0c3a9c","acc-text":"#0c3a9c","acc-ink":"#ffffff","acc2":"#5b6f9c","mark":"#6a35c9","ok":"#1d7a58","bad":"#c4203c","warn":"#8a5600","on-solid":"#ffffff"},"dark":{"bg":"#111111","panel":"#1a1a1a","soft":"#282524","nv":"#35312f","line":"#48403d","ink":"#ffd9c9","mute":"#af968b","acc":"#ff5a1f","acc-text":"#ff5a1f","acc-ink":"#000000","acc2":"#ff9a70","mark":"#c9b8ff","ok":"#6ad9ad","bad":"#ff9aa6","warn":"#f7c16a","on-solid":"#000000"}},{"key":"current","name":"Current","home":"light","headingFont":"Inter Tight","textFont":"Inter Tight","radius":22,"motionMs":400,"light":{"bg":"#f2f4ff","panel":"#ffffff","soft":"#f1f1f7","nv":"#e2e3f0","line":"#cfd1e6","ink":"#0f1780","mute":"#575ea8","acc":"#1b2bff","acc-text":"#1b2bff","acc-ink":"#ffffff","acc2":"#d42a1c","mark":"#7a2bd1","ok":"#1d7a58","bad":"#c4203c","warn":"#8a5600","on-solid":"#ffffff"},"dark":{"bg":"#050507","panel":"#101016","soft":"#1c1e24","nv":"#282c32","line":"#373e45","ink":"#d5f8ff","mute":"#83989d","acc":"#ff3d9a","acc-text":"#ff3d9a","acc-ink":"#000000","acc2":"#8ff0ff","mark":"#c9a6ff","ok":"#6ad9ad","bad":"#ff9aa6","warn":"#f7c16a","on-solid":"#000000"}}].map(t=>[t.key,t]));let box=null;
+
+const dark=()=>getComputedStyle(document.documentElement).colorScheme==='dark'||(getComputedStyle(document.documentElement).colorScheme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches);
+function original(d){const[s,s2,pg,k,m]=d?['#08282c','#0f3b41','#101c1e','#e6f0f0','#93abae']:['#0c4a50','#12616a','#ffffff','#14282b','#55696c'];
+ return'<svg viewBox="0 0 176 110" aria-hidden="true" style="background:'+pg+'"><rect width="58" height="110" fill="'+s+'"/><rect x="8" y="14" width="42" height="13" rx="3" fill="#ff5b2e"/><rect x="8" y="32" width="42" height="13" rx="3" fill="'+s2+'"/><path d="M8 58H48M8 70H40M8 82H45" stroke="#a5cfd2" stroke-width="3"/><path d="M74 24H130" stroke="'+k+'" stroke-width="8"/><path d="M74 46H160M74 58H154M74 70H162M74 82H120" stroke="'+m+'" stroke-width="2.5"/></svg>'}
+/* the nine small drawings are the same ones Prep Desk Test uses; k is a look's name and c its colours from themes.json, never typed text */
+function lkMini(k, c) {
+  const P = [], t = (x, y, s, z, f, extra = '') => P.push(`<text x="${x}" y="${y}" font-size="${z}" fill="${f}" ${extra}>${s}</text>`), rc = (x, y, w, h, f, e = '') => P.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${e}/>`), ci = (x, y, r, f, e = '') => P.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`);
+  if (k === 'dots') { const g = ['01110', '10001', '10001', '01110', '10001', '10001', '01110']; g.forEach((r, j) => [...r].forEach((b, i) => { if (b === '1') { ci(92 + i * 13, 14 + j * 13, 4.6, i < 2 ? c.acc : c.ink); } })); [22, 36, 50].forEach((y, i) => rc(16, y, 50 - i * 8, 3, c.mute)); }
+  else if (k === 'shapes') { rc(0, 0, 90, 110, c.acc); ci(45, 62, 32, c['acc-ink']); rc(90, 0, 50, 110, c.acc2); P.push(`<path d="M94 92L115 40L136 92Z" fill="${c.acc}"/>`); rc(140, 0, 36, 110, c.bg); P.push(`<path d="M144 90A28 28 0 0 1 172 62V90Z" fill="${c.ink}"/>`); }
+  else if (k === 'mixer') { ci(40, 56, 26, c.soft, `stroke="${c.line}"`); P.push(`<path d="M40 56L56 36" stroke="${c.acc}" stroke-width="5" stroke-linecap="round"/>`); [88, 116, 144].forEach((x, i) => { rc(x, 16, 4, 78, c.nv); const y = [22, 46, 80][i]; rc(x - 9, y, 22, 14, c.panel, `stroke="${c.line}"`); rc(x - 6, y + 6, 16, 2.5, c.acc); }); }
+  else if (k === 'dial') { for (let i = 0; i < 72; i++) { const a = i * Math.PI / 36, r = i % 6 ? 43 : 38; P.push(`<path d="M${88 + 47 * Math.sin(a)} ${55 - 47 * Math.cos(a)}L${88 + r * Math.sin(a)} ${55 - r * Math.cos(a)}" stroke="${c.ink}" stroke-width="${i % 6 ? .6 : 1.4}"/>`); } P.push(`<path d="M61 55A27 27 0 0 1 80 29" fill="none" stroke="${c.acc}" stroke-width="7"/><path d="M88 55L61 18" stroke="${c['acc-text']}" stroke-width="1.6"/>`); }
+  else if (k === 'sundown') { ci(88, 48, 32, c.acc); [42, 50, 57].forEach((y, i) => rc(50, y, 76, 2 + i, c.bg)); rc(0, 62, 176, 48, c.bg); for (let i = -7; i < 8; i++) P.push(`<path d="M${88 + i * 9} 62L${88 + i * 44} 110" stroke="${c.acc2}" stroke-width=".8"/>`); [62, 67, 76, 91].forEach(y => rc(0, y, 176, .9, c.acc2)); }
+  else if (k === 'foil') { P.push(`<g transform="rotate(8 88 55)">`); rc(62, 14, 56, 80, c.mark, 'rx="8"'); P.push('</g>'); rc(56, 15, 56, 80, c.acc, 'rx="8"'); P.push(`<path d="M56 60L112 28V50L56 82Z" fill="${c.acc2}"/>`); rc(63, 24, 26, 4, c['acc-ink']); }
+  else if (k === 'timetable') { [16, 44, 72, 100, 128, 156].forEach(x => rc(x, 10, 1, 90, c.ink)); rc(16, 24, 58, 7, c.acc === c.bg ? c.ink : c.acc); rc(72, 46, 42, 7, c.ink); rc(100, 68, 60, 7, c.ink); rc(128, 90, 22, 1.4, c.ink); }
+  else if (k === 'drawing') { P.push(`<g fill="none" stroke="${c.acc}" stroke-width="1.6"><path d="M18 36H60V78H18ZM60 26H108V88H60ZM108 42H140V72H108ZM140 48H158V66H140Z"/><path d="M10 57H166" stroke-width=".8" stroke-dasharray="10 3 2 3"/><path d="M18 98H158M18 90V102M158 90V102" stroke-width=".8"/>`); for (let i = 0; i < 6; i++) P.push(`<path d="M${18 + i * 7} 78L${Math.min(60, 25 + i * 7 + 28)} 36" stroke-width=".7"/>`); P.push('</g>'); }
+  else { const s = [[50, 60, 26], [112, 38, 18], [146, 78, 12]]; for (let l = 0; l < 12; l++) { let d = ''; for (let x = -4; x <= 180; x += 6) { let y = 5 + l * 9; s.forEach(([a, b, r]) => { const e = Math.exp(-((x - a) ** 2) / (r * r * 1.6)), q = y - b; y += Math.sign(q || 1) * Math.max(0, r + 3 - Math.abs(q) * .8) * e; }); d += (d ? 'L' : 'M') + x + ' ' + y.toFixed(1); } P.push(`<path d="${d}" fill="none" stroke="${c.ink}" stroke-width=".9"/>`); } s.forEach(([a, b, r], i) => ci(a, b, r, i ? c.acc2 : c.acc)); }
+  return `<svg viewBox="0 0 176 110" aria-hidden="true" style="background:${c.bg}">${P.join('')}</svg>`;
+}
+/* the window's own title bar takes the colour of the side panel */
+function bar(){const m=document.querySelector('meta[name=theme-color]');if(m)m.content=randomsLook.get().look==='original'?'#0c4a50':getComputedStyle(document.documentElement).getPropertyValue('--soft').trim()}
+function refresh(){bar();if(!box?.isConnected)return;const now=randomsLook.get(),d=dark();
+ for(const b of box.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===now.mode);
+ for(const b of box.querySelectorAll('.lk-prev')){const k=b.dataset.look;b.setAttribute('aria-pressed',k===now.look);const v=d+k;if(b.dataset.drawn!==v&&(k==='original'||pack)){b.innerHTML=k==='original'?original(d):lkMini(k,pack[k][d?'dark':'light']);b.dataset.drawn=v}}
+ for(const b of box.querySelectorAll('[data-rate]'))b.setAttribute('aria-pressed',L[b.dataset.k]?.v===b.dataset.rate);
+ for(const s of box.querySelectorAll('[data-used]'))s.textContent=used(s.dataset.used)+(s.dataset.used===now.look?', in use now':'');
+ for(const i of box.querySelectorAll('.lk-note'))if(i!==document.activeElement)i.value=L[i.dataset.k]?.note||''}
+function show(){const b=dlg('Looks');box=mk('div');
+ const mode=mk('div',null,'lk-mode');mode.setAttribute('role','group');mode.setAttribute('aria-label','Light or dark');
+ for(const[k,n]of MODES){const x=mk('button',n);x.dataset.mode=k;x.onclick=()=>{randomsLook.set({mode:k});refresh()};mode.append(x)}
+ const grid=mk('div',null,'lk-grid');
+ for(const[k,n]of LOOKS){const c=mk('div'),p=mk('button',null,'lk-prev'),nm=mk('div',null,'lk-name'),u=mk('span',null,'small'),r=mk('div',null,'lk-rate'),t=mk('input',null,'lk-note');
+  p.dataset.look=k;p.setAttribute('aria-label','Use '+n);p.onclick=()=>{randomsLook.set({look:k});refresh()};
+  u.dataset.used=k;nm.append(mk('b',n),u);r.setAttribute('role','group');r.setAttribute('aria-label','Your rating of '+n);
+  for(const v of['Keep','Maybe','Bin']){const x=mk('button',v);x.dataset.rate=v;x.dataset.k=k;x.onclick=()=>{save(k,{v:L[k]?.v===v?null:v,at:Date.now()});refresh()};r.append(x)}
+  t.dataset.k=k;t.maxLength=200;t.placeholder='One line about it';t.setAttribute('aria-label','Note on '+n);t.oninput=()=>save(k,{note:t.value.trim(),at:Date.now()});
+  c.append(p,nm,r,t);grid.append(c)}
+ const cp=mk('div',null,'lk-copy'),cb=mk('button','Copy my ratings');
+ cb.onclick=()=>navigator.clipboard.writeText(text()).then(()=>say('Ratings copied. Paste them to Claude.'),()=>{let a=box.querySelector('.lk-text');if(!a){a=mk('textarea',null,'lk-text');a.readOnly=true;a.setAttribute('aria-label','My ratings');box.append(a)}a.value=text();a.focus();a.select()});
+ cp.append(cb);
+ box.append(mode,mk('p','Automatic follows Windows, or your phone, for light and dark. Your look and ratings stay on this device.','small'),grid,cp);b.append(box);refresh()}
+new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',refresh);
+bar();return{show}};
+</script>
 <script>
 {
 const $=i=>document.getElementById(i),mk=(t,s,c)=>{const e=document.createElement(t);if(s!=null)e.textContent=s;if(c)e.className=c;return e};
@@ -363,7 +583,7 @@ function diff(a,b){a=a.match(/\s+|[^\s]+/g)||[];b=b.match(/\s+|[^\s]+/g)||[];let
  add('=',a.slice(x).join(''));return out}
 function dlg(t){$('dt').textContent=t;$('dbody').replaceChildren();if(!$('dlg').open)$('dlg').showModal();return $('dbody')}$('dx').onclick=()=>$('dlg').close();
 $('cdiff').onclick=()=>{const b=dlg('What the clean-up changed'),n=cur.cleaned.notes||[];if(n.length){b.append(mk('h3','Places to check'));const u=mk('ul');n.forEach(x=>u.append(mk('li',x)));b.append(u)}if(n.length&&!cur.cleaned.seen){cur.cleaned.seen=true;const base=cur.edited;cur.edited=base+1;cur.cleaned.at=cur.edited;touch(curId,cur,base);lister();later()}
- b.append(mk('p','Struck-through words were yours and were taken out or corrected. Green is what replaced them.','small'));const r=mk('div',null,'read');for(const[k,v]of diff(plain({body:cur.original}),plain(cur)))r.append(k==='='?v:mk(k==='-'?'del':'ins',v));b.append(r)};
+ b.append(mk('p','Struck-through words were yours and were taken out or corrected. '+(document.documentElement.dataset.palette?'Underlined words are':'Green is')+' what replaced them.','small'));const r=mk('div',null,'read');for(const[k,v]of diff(plain({body:cur.original}),plain(cur)))r.append(k==='='?v:mk(k==='-'?'del':'ins',v));b.append(r)};
 $('cback').onclick=()=>{snapshot(curId,clone(cur),'Cleaned version');const o=cur.original;delete cur.original;change({body:o,clean:false});show();say('Your original is back. Nightly clean-up is off for this one.')};
 $('hist').onclick=async()=>{const id=curId,b=dlg('Earlier versions');b.textContent='Looking…';const m=new Map();for(const[p,v]of outbox)if(v.entry===id)m.set(p,v);
  let miss=false;if(db)try{const q=await race(db.collection('history').where('entry','==',id).get());q.docs.forEach(d=>m.set('history/'+d.id,d.data()))}catch{miss=true}
@@ -421,6 +641,7 @@ if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWo
 if(!isDesk)navigator.storage?.persist?.().catch(()=>{});
 let tt;function say(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,5500)}
 
+const looks=randomsLooks({mk,dlg,say});$('looks').onclick=$('looks2').onclick=looks.show;
 $('sort').value=LS.get('sort')||'place';
 let was=null;try{was=sessionStorage.getItem('rnd:cur')}catch{}
 was&&E.has(was)&&!E.get(was).trashed&&performance.getEntriesByType('navigation')[0]?.type==='reload'?open(was):blank();
