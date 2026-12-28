@@ -2,7 +2,7 @@
 <html lang="en-GB"><head><meta charset="utf-8">
 <title>Randoms</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-m1VIKQ3qEwSw343pLs+q1JFFddjTGhwizhDqFtVOYZc=' 'sha256-uxgts2Wq/Vy9VTJ2Vc3FIpwn3BlNxjYwSKITmqxBD+Y=' 'sha256-9x1J/YFzhnjKyFhaXg0W66hw+SrrNXwg0osYgdHuxLg=' 'sha256-TXfGbMIK6y7hCgfBlwLZ38WAAFLOYkSbiHJvokzQH1o=';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;font-src 'self';manifest-src 'self';worker-src 'self';connect-src 'self' https://api.github.com/repos/;object-src 'none';base-uri 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-m1VIKQ3qEwSw343pLs+q1JFFddjTGhwizhDqFtVOYZc=' 'sha256-uxgts2Wq/Vy9VTJ2Vc3FIpwn3BlNxjYwSKITmqxBD+Y=' 'sha256-9x1J/YFzhnjKyFhaXg0W66hw+SrrNXwg0osYgdHuxLg=' 'sha256-3GgbpJAzU83i8r3cffF0LQ53NfOSfvOGcnEO8yknf2g=';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;font-src 'self';manifest-src 'self';worker-src 'self';connect-src 'self' https://api.github.com/repos/;object-src 'none';base-uri 'none';form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0c4a50"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
 <script>
 /* if the app can't start, say so instead of leaving an empty screen */
@@ -493,7 +493,8 @@ function status(){const n=dirty.size+outbox.size;let s;
  else s='Saving…';
  $('stat').textContent=s;backLine()}
 /* the backup line: says plainly whether the writing is anywhere but this device. Never shown on the desktop, which saves to files */
-let backedAt=0,waitFrom=0,askInstall=null,safeDo=null;
+const getApp=!app&&/Android/.test(navigator.userAgent)?()=>{const a=mk('a');a.href='randoms.apk';a.download='Randoms.apk';a.click();say('Downloading the app. When it finishes, open the file to install it.')}:null;
+let backedAt=0,waitFrom=0,askInstall=getApp,safeDo=null;
 function backLine(){if(isDesk)return;const n=dirty.size+outbox.size,g=LS.get('gh');waitFrom=n?waitFrom||Date.now():0;let t,b='',w=true;safeDo=null;const p=dirty.size+(dirty.size===1?' piece':' pieces');
  if(!storeOK)t='This device is full, so new writing isn’t being kept. Export it now.';
  else if(!g){t=E.size?'Not backed up. Your writing is only on this device.':'Not connected to your writing yet.';b='Set up';safeDo=()=>$('sync').click()}
@@ -501,7 +502,7 @@ function backLine(){if(isDesk)return;const n=dirty.size+outbox.size,g=LS.get('gh
  else if(trouble==='auth'){t='Backup has stopped. GitHub needs a new key.';b='Fix';safeDo=()=>$('sync').click()}
  else if(n&&(trouble||Date.now()-waitFrom>90000))t=(navigator.onLine===false?'Offline. ':'GitHub isn’t answering. ')+(dirty.size?p+' kept here, not backed up yet.':'Kept here. Will back up later.');
  else{w=false;if(n)t='Backing up…';else if(trouble)t=navigator.onLine===false?'Offline. Everything here is backed up.':'Can’t reach GitHub. Nothing is waiting to be backed up.';else t=backedAt?'Backed up, checked '+new Date(backedAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'Opening your writing…';
-  if(askInstall){b='Install app';safeDo=askInstall}}
+  if(askInstall){b=getApp?'Get the app':'Install app';safeDo=askInstall}}
  $('safe').hidden=false;$('safe').className=w?'warn':'';if($('safe-t').textContent!==t)$('safe-t').textContent=t;$('safe-b').hidden=!b;$('safe-b').textContent=b}
 $('safe-b').onclick=()=>safeDo?.();
 function takeClean(){ // the nightly run never edits a Random; it leaves a cleaned copy, taken up here only if nothing changed since
@@ -690,18 +691,19 @@ function setup(first){const g=LS.get('gh'),b=dlg(first?'Connect your writing':'S
  const owner=/^([\w-]+)\.github\.io$/.exec(location.hostname)?.[1],phone=/Android|iPhone|Mobile/.test(navigator.userAgent);
  if(g){f.append(mk('p','Backing up to '+g.repo+', which is private.'));const x=mk('button','Stop syncing on this device');f.append(x);x.onclick=()=>{LS.del('gh');location.reload()};f.append(mk('p','To replace the key, follow the steps below.'))}
  else f.append(mk('p',isDesk?'Your writing is saved as files on this computer. To have it on your phone and the web too, connect your private GitHub repository.':(first?'This screen is empty because your writing isn’t on this device yet. It is in your private GitHub store. ':'Your writing stays on this device only until you connect your private GitHub store. ')+'Connect once, and everything opens here, works offline and backs itself up.'));
+ if(getApp){const x=mk('button','Get the Android app','go');x.onclick=getApp;f.append(x,mk('p','Best on this phone: install the app, then do the steps below inside it. To use the browser instead, carry on here.'))}
  const ol=mk('ol'),l=()=>{const x=mk('li');ol.append(x);return x},a=mk('a','Open the key page on GitHub'),q=new URLSearchParams({name:'Randoms '+(isDesk?'computer':app?'app':phone?'phone':'web')+' '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),description:'Lets Randoms open and back up my writing',expires_in:'365',contents:'write'});
  a.href='https://github.com/settings/personal-access-tokens/new?'+q;a.target='_blank';a.rel='noopener noreferrer';l().append(a,'. Sign in if it asks. The name, one-year limit and permission are filled in.');
  l().append('Under “Repository access”, choose “Only select repositories” and pick your private writing one, usually randoms-writing.');l().append('Press “Generate token”, copy the key, then come back here and paste it.');f.append(ol);if(!isDesk&&!app)f.append(mk('p','Do this in a normal browser window. A private or incognito one forgets your writing and the key when it closes, and can’t install the app.'));
  const l1=mk('label','Repository'),r=mk('input');r.id='gh-repo';r.placeholder='your-name/randoms-writing';r.value=g?.repo||app?.repo()||(owner?owner+'/randoms-writing':'');r.autocomplete='off';r.autocapitalize='off';r.spellcheck=false;l1.append(r);const l2=mk('label','Key'),t=mk('input');t.id='gh-key';t.type='password';t.autocomplete='off';l2.append(t);
- const go=mk('button','Connect','go'),m=mk('p','','small');m.setAttribute('role','status');f.append(l1,l2,go);if(app){const ps=mk('button','Paste key');ps.onclick=()=>{const k=app.clip().trim();if(/^(github_pat_|ghp_)\w+$/.test(k)){t.value=k;m.textContent='Key pasted. Now tap Connect.'}else m.textContent='That isn’t a GitHub key. Copy it on GitHub first, then tap Paste key.'};go.before(ps)}
+ const go=mk('button','Connect','go');go.id='gh-go';const m=mk('p','','small');m.setAttribute('role','status');f.append(l1,l2,go);if(app){const ps=mk('button','Paste key');ps.onclick=()=>{const k=app.clip().trim();if(/^(github_pat_|ghp_)\w+$/.test(k)){t.value=k;m.textContent='Key pasted. Now tap Connect.'}else m.textContent='That isn’t a GitHub key. Copy it on GitHub first, then tap Paste key.'};go.before(ps)}
  if(first){const no=mk('button','Write without backup for now');no.onclick=()=>$('dlg').close();f.append(no)}
  f.append(m,mk('p','The key stays on this device. It lasts a year, then this app asks for a new one.','small'));
  go.onclick=async()=>{const repo=r.value.trim().replace(/^https:\/\/github\.com\//,'').replace(/(\.git)?\/?$/,''),token=t.value.trim();if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!token)return m.textContent='Fill in both. The repository looks like your-name/randoms-writing.';
   m.textContent='Checking…';try{const i=await github({repo,token}).info();if(!i)return m.textContent='That key can’t see '+repo+'. Check the name, and that the key covers it.';if(!i.private)return m.textContent=repo+' is public, so anyone could read your writing. Make it private first.';if(i.permissions&&!i.permissions.push)return m.textContent='That key can read but not save. Give it “Contents: Read and write”.';
    if(!await github({repo:i.full_name,token}).canSave())return m.textContent='That key can read but not save. Make one with “Contents: Read and write”.';
    LS.set('gh',{repo:i.full_name,token});LS.set('arrived',1);location.reload()}catch(e){m.textContent=e.code==='auth'?'GitHub didn’t accept that key.':'Couldn’t reach GitHub. Try again.'}}}
-addEventListener('beforeinstallprompt',e=>{if(isDesk)return;e.preventDefault();$('inst').hidden=false;askInstall=$('inst').onclick=()=>{e.prompt();$('inst').hidden=true;askInstall=null;backLine()};backLine()});
+addEventListener('beforeinstallprompt',e=>{if(isDesk)return;e.preventDefault();if(getApp)return;$('inst').hidden=false;askInstall=$('inst').onclick=()=>{e.prompt();$('inst').hidden=true;askInstall=null;backLine()};backLine()});
 if(!app&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(!isDesk)navigator.storage?.persist?.().catch(()=>{});
 let tt;function say(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,5500)}
@@ -714,6 +716,7 @@ if(LS.get('arrived')){LS.del('arrived');$('app').classList.add('list')} // just 
 // the phone's back button, in the Android app: closes what is open, then goes to the list, then leaves
 window.randomsBack=()=>{if($('dlg').open){$('dlg').close();return true}if(!$('expm').hidden){$('expm').hidden=true;return true}if(came){$('rback').click();return true}if(!$('src').hidden){hideSource();return true}
  if(narrow()&&!$('app').classList.contains('list')){$('app').classList.add('list');return true}if(bin){bin=false;list();return true}return false};
+if(getApp){$('inst').textContent='Get the Android app';$('inst').hidden=false;$('inst').onclick=getApp}
 window.randomsUp=true;backLine();connect();
 if(!isDesk){setInterval(backLine,30000);if(!LS.get('gh')&&!E.size)setup(true)}
 }
